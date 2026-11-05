@@ -69,6 +69,9 @@ useHead({
   htmlAttrs: {
     lang: currentLocale.value,
   },
+  noscript: [
+    { innerHTML: '<style>#boot{display:none!important}</style>' },
+  ],
   link: [
     { rel: 'canonical', href: canonical.value },
     { rel: 'alternate', hreflang: 'en', href: localeUrl('en') },
@@ -121,14 +124,6 @@ useSchemaOrg([
 
 <template>
   <div>
-    <noscript>
-      <style>
-        #boot {
-          display: none !important;
-        }
-      </style>
-    </noscript>
-
     <div v-if="bootVisible" id="boot" role="status">
       <pre>ALARONT BIOS v1.0
 > checking memory... OK
