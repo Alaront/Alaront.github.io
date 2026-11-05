@@ -14,6 +14,7 @@ export type TerminalEffect =
   | { type: 'matrix' }
   | { type: 'ding' }
   | { type: 'clear' }
+  | { type: 'sudo'; args: string[] }
 
 export interface TerminalContext {
   t: (key: string, params?: Record<string, unknown>) => string
@@ -92,13 +93,9 @@ const commands: Record<string, TerminalCommand> = {
           : context.t('terminal.manPrompt'),
     ],
   }),
-  sudo: (args, context) => ({
-    lines: [
-      args[0] === 'hire-me'
-        ? context.t('terminal.sudoHire')
-        : context.t('terminal.sudoDenied'),
-    ],
-    effects: args[0] === 'hire-me' ? [{ type: 'goto', screen: 'ct' }] : [],
+  sudo: (args) => ({
+    lines: [],
+    effects: [{ type: 'sudo', args }],
   }),
   rm: (args, context) => {
     const recursive = args.join(' ').includes('-rf')
@@ -270,6 +267,40 @@ export function runTerminalCommand(
   return command(args, context)
 }
 
+
+export function runSudoCommand(
+  args: string[],
+  context: TerminalContext,
+): TerminalResult {
+  const command = args[0]
+
+  if (command === 'hire-me') {
+    return {
+      lines: [context.t('terminal.sudoHire')],
+      effects: [{ type: 'goto', screen: 'ct' }],
+    }
+  }
+
+  if (command === 'rm' && args.join(' ').includes('-rf')) {
+    return {
+      lines: [context.t('terminal.rmRf')],
+      effects: [{ type: 'glitch' }],
+    }
+  }
+
+  if (command === 'reboot' || command === 'shutdown') {
+    return {
+      lines: [context.t('terminal.sudoReboot')],
+      effects: [{ type: 'glitch' }],
+    }
+  }
+
+  if (command === 'su') {
+    return { lines: [context.t('terminal.sudoRoot')] }
+  }
+
+  return { lines: [context.t('terminal.sudoGranted')] }
+}
 
 export function wrapTerminalLine(line: string): string[] {
   if (line.length <= 64) return [line]

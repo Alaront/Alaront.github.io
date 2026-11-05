@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import {
+  runSudoCommand,
   runTerminalCommand,
+  sudoPassword,
   terminalUser,
   type TerminalContext,
   type TerminalEffect,
@@ -17,6 +19,8 @@ const { muted, setMuted } = useAudioSettings()
 const theme = ref<TerminalTheme>('green')
 const output = ref<string[]>([t('terminal.welcome')])
 const input = ref('')
+const inputEl = ref<HTMLInputElement | null>(null)
+const sudoPending = ref<string[] | null>(null)
 const history = ref<string[]>([])
 const historyIndex = ref(0)
 const commands = ['help', 'ls', 'whoami', 'projects', 'coffee', 'theme']
@@ -72,6 +76,15 @@ const startMatrix = () => {
   }, 150)
 }
 
+const makeContext = (): TerminalContext => ({
+  t: (key, params) => t(key, params ?? {}),
+  muted: muted.value,
+  theme: theme.value,
+  history: [...history.value],
+  now: new Date(),
+  random: Math.random,
+})
+
 const applyEffect = (effect: TerminalEffect) => {
   switch (effect.type) {
     case 'goto':
@@ -99,10 +112,16 @@ const applyEffect = (effect: TerminalEffect) => {
     case 'clear':
       output.value = []
       break
+    case 'sudo':
+      sudoPending.value = effect.args
+      output.value.push(t('terminal.sudoPrompt', { user: terminalUser }))
+      nextTick(() => inputEl.value?.focus())
+      break
   }
 }
 
 const runValue = (value: string) => {
+  if (sudoPending.value) return
   const trimmed = value.trim()
   if (!trimmed) return
 
@@ -110,21 +129,40 @@ const runValue = (value: string) => {
   historyIndex.value = history.value.length
   output.value.push(`$ ${trimmed}`)
 
-  const context: TerminalContext = {
-    t: (key, params) => t(key, params ?? {}),
-    muted: muted.value,
-    theme: theme.value,
-    history: [...history.value],
-    now: new Date(),
-    random: Math.random,
-  }
-  const result = runTerminalCommand(trimmed, context)
+  const result = runTerminalCommand(trimmed, makeContext())
   output.value.push(...result.lines)
   result.effects?.forEach(applyEffect)
 }
 
+const submitSudo = () => {
+  const password = input.value
+  input.value = ''
+
+  if (password === sudoPassword) {
+    const args = sudoPending.value ?? []
+    sudoPending.value = null
+    const result = runSudoCommand(args, makeContext())
+    output.value.push(...result.lines)
+    result.effects?.forEach(applyEffect)
+  } else {
+    sudoPending.value = null
+    output.value.push(t('terminal.sudoDenied'))
+  }
+}
+
 const onKeydown = (event: KeyboardEvent) => {
   event.stopPropagation()
+
+  if (sudoPending.value) {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      submitSudo()
+      play('scene-audio-click')
+    } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey) {
+      play('scene-audio-key')
+    }
+    return
+  }
 
   if (event.key === 'Enter') {
     event.preventDefault()
@@ -193,8 +231,9 @@ onBeforeUnmount(() => {
     <div class="terminal-input-row">
       <span class="term-prompt">$</span>
       <input
+        ref="inputEl"
         v-model="input"
-        type="text"
+        :type="sudoPending ? 'password' : 'text'"
         autocomplete="off"
         autocapitalize="off"
         spellcheck="false"

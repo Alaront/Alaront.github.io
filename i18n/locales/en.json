@@ -106,7 +106,11 @@
     "langSet": "Language: {lang}",
     "matrixStart": "Entering the matrix...",
     "matrixWake": "Wake up, Neo...",
-    "hello": "Hello! Type help to see what I can do."
+    "hello": "Hello! Type help to see what I can do.",
+    "sudoPrompt": "[sudo] password for {user}:",
+    "sudoGranted": "root access granted. The context is saved, the world is changed.",
+    "sudoReboot": "Broadcast message: the portfolio is rebooting. Just kidding.",
+    "sudoRoot": "You are already root in this story."
   },
   "boot": {
     "ready": "Press any key or click to boot"

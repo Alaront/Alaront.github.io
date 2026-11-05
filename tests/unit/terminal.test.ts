@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
+  runSudoCommand,
   runTerminalCommand,
+  sudoPassword,
   terminalCommands,
   wrapTerminalLine,
   type TerminalContext,
@@ -99,7 +101,7 @@ describe('terminal commands', () => {
       for (const input of allInputs) {
         const result = runTerminalCommand(input, context(locale))
         expect(Array.isArray(result.lines), input).toBe(true)
-        if (input !== 'clear') {
+        if (input !== 'clear' && input !== 'sudo') {
           expect(result.lines.length, input).toBeGreaterThan(0)
         }
         for (const line of result.lines) {
@@ -126,9 +128,23 @@ describe('terminal commands', () => {
     expect(runTerminalCommand('npm i', ctx).lines).toHaveLength(2)
     expect(runTerminalCommand('npm nope', ctx).lines[0]).toContain('npm install')
     expect(runTerminalCommand('sudo hire-me', ctx).effects).toEqual([
+      { type: 'sudo', args: ['hire-me'] },
+    ])
+    expect(runTerminalCommand('sudo', ctx).effects).toEqual([
+      { type: 'sudo', args: [] },
+    ])
+    expect(sudoPassword).toBe('warrior4321')
+    expect(runSudoCommand(['hire-me'], ctx).effects).toEqual([
       { type: 'goto', screen: 'ct' },
     ])
-    expect(runTerminalCommand('sudo', ctx).lines[0]).toContain('sudoers')
+    expect(runSudoCommand([], ctx).lines[0]).toContain('root access')
+    expect(runSudoCommand(['rm', '-rf', '/'], ctx).effects).toEqual([
+      { type: 'glitch' },
+    ])
+    expect(runSudoCommand(['reboot'], ctx).effects).toEqual([
+      { type: 'glitch' },
+    ])
+    expect(runSudoCommand(['su'], ctx).lines[0]).toContain('root')
     expect(runTerminalCommand('rm -rf /', ctx).effects).toEqual([
       { type: 'glitch' },
     ])
