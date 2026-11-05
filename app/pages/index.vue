@@ -19,6 +19,7 @@ const bootRequested = ref(false)
 const bootLogEl = ref<HTMLElement | null>(null)
 const visibleBootLines = ref(6)
 const bootDone = ref(false)
+const bootPinnedToBottom = ref(true)
 let bootTimer: ReturnType<typeof setInterval> | undefined
 
 const bootLines = computed(() =>
@@ -27,9 +28,19 @@ const bootLines = computed(() =>
 
 const scrollBootLog = async () => {
   await nextTick()
-  if (bootLogEl.value) {
+  if (bootLogEl.value && bootPinnedToBottom.value) {
     bootLogEl.value.scrollTop = bootLogEl.value.scrollHeight
   }
+}
+
+const onBootLogScroll = () => {
+  if (!bootLogEl.value) return
+
+  bootPinnedToBottom.value =
+    bootLogEl.value.scrollHeight -
+      bootLogEl.value.scrollTop -
+      bootLogEl.value.clientHeight <=
+    24
 }
 
 const startBootLog = () => {
@@ -223,7 +234,13 @@ useSchemaOrg([
       tabindex="0"
       @keydown.enter.prevent="dismissBoot"
     >
-      <div ref="bootLogEl" class="boot-log" aria-hidden="true">
+      <div
+        ref="bootLogEl"
+        class="boot-log"
+        tabindex="0"
+        aria-hidden="true"
+        @scroll="onBootLogScroll"
+      >
         <pre>{{ bootLines }}</pre>
       </div>
       <p v-if="bootDone" class="boot-ready" aria-live="polite">
