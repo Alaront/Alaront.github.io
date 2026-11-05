@@ -12,8 +12,10 @@ onMounted(async () => {
   try {
     api = createScene({ canvas: canvas.value })
     document.documentElement.classList.add('scene-on')
+    window.dispatchEvent(new Event('scene-ready'))
   } catch (error) {
     console.warn('3D scene unavailable', error)
+    window.dispatchEvent(new Event('scene-failed'))
   }
 })
 

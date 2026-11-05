@@ -48,6 +48,6 @@
     "hint": "The interactive terminal will be available in the 3D version."
   },
   "boot": {
-    "ready": "Press Enter or click to boot"
+    "ready": "Press Enter to boot"
   }
 }

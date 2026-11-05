@@ -13,9 +13,48 @@ const { locale, t } = useI18n()
 const switchLocalePath = useSwitchLocalePath()
 
 const bootVisible = ref(true)
+const sceneReady = ref(false)
+const bootRequested = ref(false)
+
+const sceneIsOn = () =>
+  document.documentElement.classList.contains('scene-on')
+
+const dismissBoot = () => {
+  if (!sceneReady.value && !sceneIsOn()) {
+    bootRequested.value = true
+    return
+  }
+
+  bootVisible.value = false
+}
+
+const onSceneReady = () => {
+  sceneReady.value = true
+  if (bootRequested.value) bootVisible.value = false
+}
+
+const onSceneFailed = () => {
+  bootVisible.value = false
+}
+
+const onKeydown = (event: KeyboardEvent) => {
+  if (!bootVisible.value || event.key !== 'Enter') return
+  event.preventDefault()
+  dismissBoot()
+}
 
 onMounted(() => {
-  bootVisible.value = false
+  window.addEventListener('scene-ready', onSceneReady)
+  window.addEventListener('scene-failed', onSceneFailed)
+  window.addEventListener('keydown', onKeydown)
+
+  if (sceneIsOn()) onSceneReady()
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scene-ready', onSceneReady)
+  window.removeEventListener('scene-failed', onSceneFailed)
+  window.removeEventListener('keydown', onKeydown)
 })
 
 const currentLocale = computed<'en' | 'ru'>(() =>
@@ -126,7 +165,13 @@ useSchemaOrg([
   <div>
     <SceneRoot />
 
-    <div v-if="bootVisible" id="boot" role="status">
+    <div
+      v-if="bootVisible"
+      id="boot"
+      role="button"
+      tabindex="0"
+      @keydown.enter.prevent="dismissBoot"
+    >
       <pre>ALARONT BIOS v1.0
 > checking memory... OK
 > mounting /dev/portfolio... OK
