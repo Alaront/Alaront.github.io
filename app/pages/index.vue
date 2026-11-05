@@ -22,14 +22,33 @@ const bootDone = ref(false)
 const bootPinnedToBottom = ref(true)
 let bootTimer: ReturnType<typeof setInterval> | undefined
 
+const pseudoRandom = (index: number) => {
+  const value = Math.sin((index + 1) * 12.9898) * 43758.5453
+  return value - Math.floor(value)
+}
+
+const bootEntries = bootLog.map((line, index) => {
+  const match = line.match(/^\[\s*0\.000000\](.*)$/)
+  const level = line.startsWith('[FAILED]')
+    ? 'error'
+    : line.startsWith('[  WARN')
+      ? 'warning'
+      : undefined
+
+  if (!match) {
+    return { stamp: null, text: line, level }
+  }
+
+  const timestamp = 0.137 + index * 0.071 + pseudoRandom(index) * 0.037
+  return {
+    stamp: timestamp.toFixed(6),
+    text: match[1],
+    level,
+  }
+})
+
 const bootLines = computed(() =>
-  bootLog.slice(0, visibleBootLines.value).map((line) => {
-    const match = line.match(/^\[\s*0\.000000\](.*)$/)
-    return {
-      timestamp: Boolean(match),
-      text: match ? match[1] : line,
-    }
-  }),
+  bootEntries.slice(0, visibleBootLines.value),
 )
 
 const scrollBootLog = async () => {
@@ -248,7 +267,7 @@ useSchemaOrg([
           aria-hidden="true"
           @scroll="onBootLogScroll"
         >
-          <pre><span v-for="(line, index) in bootLines" :key="index" class="boot-line"><span v-if="line.timestamp" class="boot-time">[    <span class="boot-x">X</span>]</span>{{ line.text }}</span></pre>
+          <pre><span v-for="(line, index) in bootLines" :key="index" class="boot-line" :class="line.level"><span v-if="line.stamp" class="boot-time">[    <span class="boot-stamp">{{ line.stamp }}</span>]</span>{{ line.text }}</span></pre>
         </div>
         <BootArt />
       </div>

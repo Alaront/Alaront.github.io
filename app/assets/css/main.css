@@ -110,11 +110,19 @@ a:hover {
   display: block;
 }
 
+.boot-line.error {
+  color: var(--error);
+}
+
+.boot-line.warning {
+  color: var(--amber);
+}
+
 .boot-time {
   color: var(--dim);
 }
 
-.boot-x {
+.boot-stamp {
   color: var(--mint);
   opacity: 0.85;
 }
