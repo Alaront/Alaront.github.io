@@ -183,6 +183,9 @@ a:hover {
   top: calc(env(safe-area-inset-top, 0px) + 10px);
   right: 12px;
   z-index: 10;
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
 }
 
 #top nav {
@@ -203,6 +206,19 @@ a:hover {
 }
 
 #top span {
+  color: var(--dim);
+}
+
+#top .sound-btn {
+  padding: 6px 10px;
+  color: var(--ph);
+  font: inherit;
+  background: rgba(6, 16, 11, 0.7);
+  border: 1px solid var(--dim);
+  cursor: pointer;
+}
+
+#top .sound-btn[aria-pressed='false'] {
   color: var(--dim);
 }
 

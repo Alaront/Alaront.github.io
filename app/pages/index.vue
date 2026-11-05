@@ -9,6 +9,11 @@ import {
 const config = useRuntimeConfig()
 const { locale, t } = useI18n()
 const switchLocalePath = useSwitchLocalePath()
+const {
+  muted,
+  ensure: ensureAudio,
+  toggle: toggleAudio,
+} = useAudioSettings()
 
 const bootVisible = ref(true)
 const sceneReady = ref(false)
@@ -169,6 +174,7 @@ watch(
 )
 
 onMounted(() => {
+  ensureAudio()
   window.addEventListener('scene-ready', onSceneReady)
   window.addEventListener('scene-failed', onSceneFailed)
   window.addEventListener('scene-active-stop', onActiveStopEvent)
@@ -330,6 +336,15 @@ useSchemaOrg([
           :aria-current="currentLocale === 'ru' ? 'true' : undefined"
         >RU</a>
       </nav>
+      <button
+        type="button"
+        class="sound-btn"
+        aria-label="Sound on/off"
+        :aria-pressed="!muted"
+        @click="toggleAudio"
+      >
+        SND
+      </button>
     </header>
 
     <SceneNav :active="activeStop" />
