@@ -88,14 +88,64 @@ a:hover {
   overflow-wrap: anywhere;
 }
 
+.boot-body {
+  display: flex;
+  flex: 1 1 auto;
+  gap: clamp(24px, 4vw, 64px);
+  min-height: 0;
+}
+
 .boot-log {
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-right: 8px;
   scrollbar-color: var(--dim) transparent;
   scrollbar-width: thin;
+}
+
+.boot-line {
+  display: block;
+}
+
+.boot-time {
+  color: var(--dim);
+}
+
+.boot-x {
+  color: var(--mint);
+  opacity: 0.85;
+}
+
+#boot .boot-art {
+  flex: 0 0 auto;
+  align-self: center;
+  color: var(--dim);
+  font-size: clamp(8px, 0.8vw, 11px);
+  line-height: 1.05;
+  white-space: pre;
+  overflow-wrap: normal;
+  text-shadow: 0 0 10px rgba(107, 255, 158, 0.18);
+  user-select: none;
+  pointer-events: none;
+}
+
+.boot-art .art-dim {
+  color: var(--dim);
+}
+
+.boot-art .art-accent {
+  color: var(--amber);
+}
+
+.boot-art .art-bright {
+  color: var(--mint);
+}
+
+.boot-art .art-ph {
+  color: var(--ph);
 }
 
 .boot-ready {
@@ -273,6 +323,12 @@ html.scene-on #content {
   padding: 0;
   margin: 0;
   list-style: none;
+}
+
+@media (max-width: 900px) {
+  #boot .boot-art {
+    display: none;
+  }
 }
 
 @media (max-width: 640px) {

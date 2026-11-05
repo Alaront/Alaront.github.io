@@ -23,7 +23,13 @@ const bootPinnedToBottom = ref(true)
 let bootTimer: ReturnType<typeof setInterval> | undefined
 
 const bootLines = computed(() =>
-  bootLog.slice(0, visibleBootLines.value).join('\n'),
+  bootLog.slice(0, visibleBootLines.value).map((line) => {
+    const match = line.match(/^\[\s*0\.000000\](.*)$/)
+    return {
+      timestamp: Boolean(match),
+      text: match ? match[1] : line,
+    }
+  }),
 )
 
 const scrollBootLog = async () => {
@@ -234,14 +240,17 @@ useSchemaOrg([
       tabindex="0"
       @keydown.enter.prevent="dismissBoot"
     >
-      <div
-        ref="bootLogEl"
-        class="boot-log"
-        tabindex="0"
-        aria-hidden="true"
-        @scroll="onBootLogScroll"
-      >
-        <pre>{{ bootLines }}</pre>
+      <div class="boot-body">
+        <div
+          ref="bootLogEl"
+          class="boot-log"
+          tabindex="0"
+          aria-hidden="true"
+          @scroll="onBootLogScroll"
+        >
+          <pre><span v-for="(line, index) in bootLines" :key="index" class="boot-line"><span v-if="line.timestamp" class="boot-time">[    <span class="boot-x">X</span>]</span>{{ line.text }}</span></pre>
+        </div>
+        <BootArt />
       </div>
       <p v-if="bootDone" class="boot-ready" aria-live="polite">
         {{ t('boot.ready') }}
