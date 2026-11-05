@@ -10,7 +10,10 @@ import {
   wrapTerminalLine,
 } from '~/content/terminal'
 import { useAudioSettings } from '~/composables/useAudioSettings'
-import { scrollToSceneStop } from '~/utils/scene'
+import {
+  scrollToSceneFraction,
+  scrollToSceneStop,
+} from '~/utils/scene'
 
 const { t, locale, setLocale } = useI18n()
 const switchLocalePath = useSwitchLocalePath()
@@ -116,6 +119,16 @@ const applyEffect = (effect: TerminalEffect) => {
       sudoPending.value = effect.args
       output.value.push(t('terminal.sudoPrompt', { user: terminalUser }))
       nextTick(() => inputEl.value?.focus())
+      break
+    case 'brick':
+      window.dispatchEvent(new CustomEvent('scene-brick'))
+      scrollToSceneFraction(0)
+      break
+    case 'freeze':
+      window.dispatchEvent(new CustomEvent('scene-freeze'))
+      break
+    case 'reboot':
+      window.dispatchEvent(new CustomEvent('scene-reboot'))
       break
   }
 }

@@ -55,7 +55,7 @@
     "hint": "Type help to see the available commands.",
     "inputLabel": "Terminal input",
     "unknown": "bash: {cmd}: command not found. Try 'help'",
-    "help": "help ls cd pwd whoami cat echo clear date uname history man\nsudo rm ping top ssh git npm node vim exit neofetch projects\ncontact theme sound coffee cowsay fortune  + frontend backend\nlang matrix hello",
+    "help": "help ls cd pwd whoami cat echo clear date uname history man\nsudo rm ping top ssh git npm node vim exit neofetch projects\ncontact theme sound coffee cowsay fortune apt sl docker\nlang matrix hello shutdown",
     "ls": "about.txt  frontend/  backend/  projects/  contact.md\n.secrets  (hidden. nice try)",
     "cdHome": "You are already home. There is no place like ~",
     "cdDenied": "cd: {arg}: access denied. This portfolio has no hidden rooms. Probably.",
@@ -110,7 +110,17 @@
     "sudoPrompt": "[sudo] password for {user}:",
     "sudoGranted": "root access granted. The context is saved, the world is changed.",
     "sudoReboot": "Broadcast message: the portfolio is rebooting. Just kidding.",
-    "sudoRoot": "You are already root in this story."
+    "sudoRoot": "You are already root in this story.",
+    "aptMoo": "         (__)\n         (oo)\n   /------\\/\n  / |    ||\n *  /\\---/\\\n    ~~   ~~\n....\"Have you mooed today?\"...",
+    "aptHelp": "apt: try 'apt update' or 'apt moo'.",
+    "slLate": "You typed sl. The train is late.",
+    "dockerPs": "CONTAINER ID   IMAGE              COMMAND        STATUS       PORTS      NAMES\n4f2a9c1b7e21   alaront/portfolio  npm run start  Up 5 years   443/tcp    portfolio\nc0ffee1337     postgres:15        postgres       Up 5 years   5432/tcp   coffee-db\n12 monitors, 1 cat (sleeping).",
+    "dockerHelp": "docker: try 'docker ps'.",
+    "shutdown": "Broadcast message: all monitors are rebooting.",
+    "sandwich": "Okay.",
+    "bricked": "The portfolio is bricked. Reload the page to restore it.",
+    "dd": "dd: /dev/sda: Permission denied",
+    "forkBomb": "bash: fork: retry: Resource temporarily unavailable\nAll monitors are frozen. Reload the page."
   },
   "boot": {
     "ready": "Press any key or click to boot"

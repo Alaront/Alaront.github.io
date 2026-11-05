@@ -77,6 +77,9 @@ export interface SceneApi {
   audio: SceneAudioApi
   setPhosphor: (color: string) => void
   glitch: () => void
+  brick: () => void
+  freeze: () => void
+  rebootMonitors: () => void
   resetView: () => void
   dispose: () => void
 }

@@ -68,6 +68,18 @@ onMounted(async () => {
       api?.glitch()
     }
 
+    const onBrick = () => {
+      api?.brick()
+    }
+
+    const onFreeze = () => {
+      api?.freeze()
+    }
+
+    const onReboot = () => {
+      api?.rebootMonitors()
+    }
+
     const onAudioKey = () => {
       api?.audio.playUiKey()
     }
@@ -96,6 +108,9 @@ onMounted(async () => {
     window.addEventListener('scene-reset-view', onResetView)
     window.addEventListener('scene-theme', onTheme)
     window.addEventListener('scene-glitch', onGlitch)
+    window.addEventListener('scene-brick', onBrick)
+    window.addEventListener('scene-freeze', onFreeze)
+    window.addEventListener('scene-reboot', onReboot)
     window.addEventListener('scene-audio-key', onAudioKey)
     window.addEventListener('scene-audio-ding', onAudioDing)
     window.addEventListener('scene-audio-click', onAudioClick)
@@ -106,6 +121,9 @@ onMounted(async () => {
       window.removeEventListener('scene-reset-view', onResetView)
       window.removeEventListener('scene-theme', onTheme)
       window.removeEventListener('scene-glitch', onGlitch)
+      window.removeEventListener('scene-brick', onBrick)
+      window.removeEventListener('scene-freeze', onFreeze)
+      window.removeEventListener('scene-reboot', onReboot)
       window.removeEventListener('scene-audio-key', onAudioKey)
       window.removeEventListener('scene-audio-ding', onAudioDing)
       window.removeEventListener('scene-audio-click', onAudioClick)

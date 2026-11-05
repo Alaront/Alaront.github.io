@@ -55,7 +55,7 @@
     "hint": "Введите help, чтобы увидеть доступные команды.",
     "inputLabel": "Ввод в терминал",
     "unknown": "bash: {cmd}: команда не найдена. Попробуйте 'help'",
-    "help": "help ls cd pwd whoami cat echo clear date uname history man\nsudo rm ping top ssh git npm node vim exit neofetch projects\ncontact theme sound coffee cowsay fortune  + frontend backend\nlang matrix hello",
+    "help": "help ls cd pwd whoami cat echo clear date uname history man\nsudo rm ping top ssh git npm node vim exit neofetch projects\ncontact theme sound coffee cowsay fortune apt sl docker\nlang matrix hello shutdown",
     "ls": "about.txt  frontend/  backend/  projects/  contact.md\n.secrets  (скрыто. хорошая попытка)",
     "cdHome": "Вы уже дома. Нет места лучше, чем ~",
     "cdDenied": "cd: {arg}: доступ запрещён. В этом портфолио нет тайных комнат. Наверное.",
@@ -110,7 +110,17 @@
     "sudoPrompt": "[sudo] пароль для {user}:",
     "sudoGranted": "Доступ root получен. Контекст сохранён, мир изменён.",
     "sudoReboot": "Всем: портфолио перезагружается. Шутка.",
-    "sudoRoot": "В этой истории вы уже root."
+    "sudoRoot": "В этой истории вы уже root.",
+    "aptMoo": "         (__)\n         (oo)\n   /------\\/\n  / |    ||\n *  /\\---/\\\n    ~~   ~~\n....\"Вы уже мычали сегодня?\"...",
+    "aptHelp": "apt: попробуйте 'apt update' или 'apt moo'.",
+    "slLate": "Вы ввели sl. Поезд опаздывает.",
+    "dockerPs": "CONTAINER ID   IMAGE              COMMAND        STATUS       PORTS      NAMES\n4f2a9c1b7e21   alaront/portfolio  npm run start  Up 5 years   443/tcp    portfolio\nc0ffee1337     postgres:15        postgres       Up 5 years   5432/tcp   coffee-db\n12 мониторов, 1 кот (спит).",
+    "dockerHelp": "docker: попробуйте 'docker ps'.",
+    "shutdown": "Всем: все мониторы перезагружаются.",
+    "sandwich": "Хорошо.",
+    "bricked": "Портфолио сломано. Перезагрузите страницу, чтобы восстановить его.",
+    "dd": "dd: /dev/sda: доступ запрещён",
+    "forkBomb": "bash: fork: повторная попытка: ресурс временно недоступен\nВсе мониторы зависли. Перезагрузите страницу."
   },
   "boot": {
     "ready": "Нажмите любую клавишу или кликните, чтобы запустить"

@@ -14,6 +14,9 @@ export type TerminalEffect =
   | { type: 'matrix' }
   | { type: 'ding' }
   | { type: 'clear' }
+  | { type: 'brick' }
+  | { type: 'freeze' }
+  | { type: 'reboot' }
   | { type: 'sudo'; args: string[] }
 
 export interface TerminalContext {
@@ -225,6 +228,35 @@ const commands: Record<string, TerminalCommand> = {
       ],
     }
   },
+  apt: (args, context) => {
+    if (args[0] === 'moo') {
+      return {
+        lines: textLines(context, 'terminal.aptMoo'),
+      }
+    }
+    return { lines: [context.t('terminal.aptHelp')] }
+  },
+  sl: (_args, context) => ({
+    lines: [
+      '      ====        ________',
+      '  _D _|  |_______/        \\__I_I_____===__',
+      '   |(_)---  |   H\\________/ |   |        =|',
+      '   /     |  |   H  |  |     |   |         |',
+      '  |      |  |   H  |__--------------------|',
+      '  | ________|___H__/__|_____/[][]~\\_______|',
+      context.t('terminal.slLate'),
+    ],
+  }),
+  docker: (args, context) => ({
+    lines:
+      args[0] === 'ps'
+        ? textLines(context, 'terminal.dockerPs')
+        : [context.t('terminal.dockerHelp')],
+  }),
+  shutdown: (_args, context) => ({
+    lines: [context.t('terminal.shutdown')],
+    effects: [{ type: 'reboot' }],
+  }),
   fortune: (_args, context) => {
     const index = Math.floor(context.random() * 6)
     return { lines: [context.t(`terminal.fortune${index}`)] }
@@ -256,6 +288,13 @@ export function runTerminalCommand(
   const trimmed = input.trim()
   if (!trimmed) return { lines: [] }
 
+  if (trimmed === ':(){ :|:& };:') {
+    return {
+      lines: textLines(context, 'terminal.forkBomb'),
+      effects: [{ type: 'freeze' }],
+    }
+  }
+
   const [name, ...args] = trimmed.split(/\s+/)
   const command = name ? commands[name] : undefined
   if (!command) {
@@ -283,16 +322,27 @@ export function runSudoCommand(
 
   if (command === 'rm' && args.join(' ').includes('-rf')) {
     return {
-      lines: [context.t('terminal.rmRf')],
-      effects: [{ type: 'glitch' }],
+      lines: [context.t('terminal.rmRf'), context.t('terminal.bricked')],
+      effects: [{ type: 'brick' }],
+    }
+  }
+
+  if (command === 'dd' && args.join(' ').includes('of=/dev/sda')) {
+    return {
+      lines: [context.t('terminal.dd'), context.t('terminal.bricked')],
+      effects: [{ type: 'brick' }],
     }
   }
 
   if (command === 'reboot' || command === 'shutdown') {
     return {
       lines: [context.t('terminal.sudoReboot')],
-      effects: [{ type: 'glitch' }],
+      effects: [{ type: 'reboot' }],
     }
+  }
+
+  if (args.join(' ') === 'make me a sandwich') {
+    return { lines: [context.t('terminal.sandwich')] }
   }
 
   if (command === 'su') {

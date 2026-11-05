@@ -85,6 +85,10 @@ const allInputs = [
   'coffee',
   'cowsay',
   'fortune',
+  'apt moo',
+  'sl',
+  'docker ps',
+  'shutdown now',
   'lang',
   'matrix',
   'hello',
@@ -139,12 +143,27 @@ describe('terminal commands', () => {
     ])
     expect(runSudoCommand([], ctx).lines[0]).toContain('root access')
     expect(runSudoCommand(['rm', '-rf', '/'], ctx).effects).toEqual([
-      { type: 'glitch' },
+      { type: 'brick' },
+    ])
+    expect(runSudoCommand(['dd', 'if=/dev/zero', 'of=/dev/sda'], ctx).effects).toEqual([
+      { type: 'brick' },
     ])
     expect(runSudoCommand(['reboot'], ctx).effects).toEqual([
-      { type: 'glitch' },
+      { type: 'reboot' },
     ])
+    expect(runSudoCommand(['make', 'me', 'a', 'sandwich'], ctx).lines[0]).toBe(
+      'Okay.',
+    )
     expect(runSudoCommand(['su'], ctx).lines[0]).toContain('root')
+    expect(runTerminalCommand('shutdown now', ctx).effects).toEqual([
+      { type: 'reboot' },
+    ])
+    expect(runTerminalCommand(':(){ :|:& };:', ctx).effects).toEqual([
+      { type: 'freeze' },
+    ])
+    expect(runTerminalCommand('apt moo', ctx).lines.length).toBeGreaterThan(1)
+    expect(runTerminalCommand('sl', ctx).lines[0]).toContain('====')
+    expect(runTerminalCommand('docker ps', ctx).lines[0]).toContain('CONTAINER')
     expect(runTerminalCommand('rm -rf /', ctx).effects).toEqual([
       { type: 'glitch' },
     ])
