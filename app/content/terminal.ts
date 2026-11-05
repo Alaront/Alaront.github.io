@@ -26,6 +26,7 @@ export interface TerminalContext {
   history: string[]
   now: Date
   random: () => number
+  elevated?: boolean
 }
 
 export interface TerminalResult {
@@ -62,7 +63,7 @@ const commands: Record<string, TerminalCommand> = {
     lines: [context.t('terminal.pwd')],
   }),
   whoami: (_args, context) => ({
-    lines: [context.t('terminal.whoami')],
+    lines: [context.elevated ? 'root' : context.t('terminal.whoami')],
   }),
   cat: (args, context) => ({
     lines: [
@@ -358,7 +359,22 @@ export function runSudoCommand(
     return { lines: [context.t('terminal.sudoRoot')] }
   }
 
-  return { lines: [context.t('terminal.sudoGranted')] }
+  if (!command) {
+    return { lines: [context.t('terminal.sudoGranted')] }
+  }
+
+  if (command === 'sudo') {
+    return { lines: [context.t('terminal.sudoRoot')] }
+  }
+
+  const subcommand = commands[command]
+  if (!subcommand) {
+    return {
+      lines: [context.t('terminal.sudoUnknown', { cmd: command })],
+    }
+  }
+
+  return subcommand(args.slice(1), { ...context, elevated: true })
 }
 
 export function wrapTerminalLine(line: string): string[] {

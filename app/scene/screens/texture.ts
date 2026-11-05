@@ -105,10 +105,8 @@ export class ScreenTexture {
       context.imageSmoothingEnabled = false
       context.drawImage(noiseCanvas, 0, 0, 256, 192)
     } else if (state === 'off') {
-      context.fillStyle = '#030706'
+      context.fillStyle = '#000000'
       context.fillRect(0, 0, 256, 192)
-      context.fillStyle = 'rgba(255,255,255,.05)'
-      context.fillRect(24, 14, 80, 5)
     } else if (state === 'closing') {
       const progress = Math.min(1, (time - this.t0) / 400)
       context.fillStyle = '#030706'
