@@ -6,7 +6,7 @@ Portfolio 3D for https://alaront.github.io. Nuxt 4 static site (SSG) deployed to
 
 - Node `22.22.3` (`.nvmrc`; Nuxt 4.6.2 requires `>=22.22.3`). Run `nvm use` first.
 - `npm ci` or `npm install` — install dependencies.
-- `npm run dev` — Nuxt dev server.
+- `npm run dev` — Nuxt dev server; `/__dev/models` opens the model gallery (dev only).
 - `npm run lint` — ESLint.
 - `npm run typecheck` — Nuxt typecheck (`vue-tsc`).
 - `npm run test` — Vitest. Single file: `npx vitest run tests/unit/foo.test.ts`.
@@ -38,7 +38,10 @@ CI/CD and deployment are intentionally deferred to the final stage of developmen
 
 ## Architecture notes
 
-- Nuxt app code is in `app/`: `app/pages/`, `app/assets/css/`; later stages add `app/scene/`, `app/content/`, `app/components/`.
+- Nuxt app code is in `app/`: `app/pages/`, `app/assets/css/`, `app/content/`, `app/components/`, and `app/scene/`.
+- `app/scene/` is framework-free TypeScript (no Vue imports). `SceneRoot.client.vue` mounts the canvas, `app/scene/index.ts` exposes `createScene()` and `dispose()`.
+- `app/pages/__dev/models.vue` is a dev-only model gallery (route `/__dev/models`), excluded from production by `pages:extend` in `nuxt.config.ts`.
+- Model parity fixtures live in `tests/fixtures/model-parity.ts`; `tests/unit/model-parity.test.ts` builds models in Node without WebGL.
 - `public/` is served at the site root. It contains `.nojekyll`, the old favicon, and the preserved legacy demo at `public/pages/portfolio/valorant/production/`.
 - Production base URL is `/`; the base URL for a future staging deploy is reserved via `NUXT_APP_BASE_URL`.
 - Pinned stack: Nuxt 4.6.2, `three` 0.128.0 (never update), `@fontsource/ubuntu-mono` (self-hosted, no external CDNs).
