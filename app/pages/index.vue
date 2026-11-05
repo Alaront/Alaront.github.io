@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import {
-  about,
-  backendSkills,
-  contacts,
-  frontendSkills,
-  projects,
-} from '~/content'
-import type { LocalizedString, Project } from '~/content/types'
+import { backendSkills, contacts, frontendSkills } from '~/content'
 import { bootLog } from '~/content/bootLog'
+import {
+  SCENE_STOP_FRACTIONS,
+  scrollToSceneFraction,
+} from '~/utils/scene'
 
 const config = useRuntimeConfig()
 const { locale, t } = useI18n()
@@ -20,6 +17,8 @@ const bootLogEl = ref<HTMLElement | null>(null)
 const visibleBootLines = ref(6)
 const bootDone = ref(false)
 const bootPinnedToBottom = ref(true)
+const activeStop = ref(-1)
+const hintVisible = ref(false)
 let bootTimer: ReturnType<typeof setInterval> | undefined
 
 const pseudoRandom = (index: number) => {
@@ -91,8 +90,6 @@ const sceneIsOn = () =>
   document.documentElement.classList.contains('scene-on')
 
 const dismissBoot = () => {
-  if (!bootDone.value) return
-
   if (!sceneReady.value && !sceneIsOn()) {
     bootRequested.value = true
     return
@@ -110,10 +107,55 @@ const onSceneFailed = () => {
   bootVisible.value = false
 }
 
+const isEditableTarget = (target: EventTarget | null) => {
+  const element = target as HTMLElement | null
+  return Boolean(
+    element &&
+      (element.isContentEditable ||
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName)),
+  )
+}
+
 const onKeydown = (event: KeyboardEvent) => {
-  if (!bootVisible.value || !bootDone.value || event.key !== 'Enter') return
+  if (event.ctrlKey || event.metaKey || event.altKey) return
+  if (/^F\d+$/.test(event.key)) return
+
+  if (bootVisible.value) {
+    event.preventDefault()
+    dismissBoot()
+    return
+  }
+
+  if (isEditableTarget(event.target)) return
+
+  const tag = (event.target as HTMLElement | null)?.tagName
+  const forward =
+    event.key === 'ArrowDown' ||
+    event.key === 'ArrowRight' ||
+    (event.key === ' ' && tag !== 'BUTTON' && tag !== 'A')
+  const backward = event.key === 'ArrowUp' || event.key === 'ArrowLeft'
+
+  if (!forward && !backward) return
   event.preventDefault()
-  dismissBoot()
+
+  const maxScroll =
+    document.documentElement.scrollHeight - window.innerHeight
+  const current = maxScroll > 0 ? window.scrollY / maxScroll : 0
+  const next = forward
+    ? (SCENE_STOP_FRACTIONS.find((value) => value > current + 0.02) ?? 1)
+    : ([...SCENE_STOP_FRACTIONS]
+        .reverse()
+        .find((value) => value < current - 0.02) ?? 0)
+
+  scrollToSceneFraction(next)
+}
+
+const onActiveStopEvent = (event: Event) => {
+  activeStop.value = (event as CustomEvent<number>).detail
+}
+
+const onHintEvent = (event: Event) => {
+  hintVisible.value = Boolean((event as CustomEvent<boolean>).detail)
 }
 
 watch(
@@ -129,6 +171,8 @@ watch(
 onMounted(() => {
   window.addEventListener('scene-ready', onSceneReady)
   window.addEventListener('scene-failed', onSceneFailed)
+  window.addEventListener('scene-active-stop', onActiveStopEvent)
+  window.addEventListener('scene-hint', onHintEvent)
   window.addEventListener('keydown', onKeydown)
 
   if (sceneIsOn()) onSceneReady()
@@ -140,6 +184,8 @@ onBeforeUnmount(() => {
   if (bootTimer) clearInterval(bootTimer)
   window.removeEventListener('scene-ready', onSceneReady)
   window.removeEventListener('scene-failed', onSceneFailed)
+  window.removeEventListener('scene-active-stop', onActiveStopEvent)
+  window.removeEventListener('scene-hint', onHintEvent)
   window.removeEventListener('keydown', onKeydown)
   document.documentElement.classList.remove('boot-lock')
 })
@@ -148,32 +194,22 @@ const currentLocale = computed<'en' | 'ru'>(() =>
   locale.value === 'ru' ? 'ru' : 'en',
 )
 
-const localized = (value: LocalizedString) => value[currentLocale.value]
-
 const siteUrl = computed(() => config.public.siteUrl.replace(/\/+$/, ''))
 const baseURL = config.app.baseURL.endsWith('/')
   ? config.app.baseURL
   : `${config.app.baseURL}/`
 const publicPath = (path: string) => `${baseURL}${path.replace(/^\//, '')}`
-const resolveHref = (href: string) =>
-  href.startsWith('/') ? `${baseURL.replace(/\/$/, '')}${href}` : href
 
 const localeUrl = (code: 'en' | 'ru') =>
   `${siteUrl.value}${code === 'ru' ? '/ru' : ''}/`
 const canonical = computed(() => localeUrl(currentLocale.value))
 const ogImage = computed(() => `${siteUrl.value}/og-image.png`)
 
-const selectedProject = projects[0] as Project
 const knowsAbout = [
   ...new Set(
     [...frontendSkills, ...backendSkills].flatMap((group) => group.items),
   ),
 ]
-
-const projectDescription = (project: Project) =>
-  project.description[currentLocale.value] === 'OWNER-TODO'
-    ? t('projects.descriptionTodo')
-    : project.description[currentLocale.value]
 
 useSeoMeta({
   title: t('meta.title'),
@@ -257,7 +293,7 @@ useSchemaOrg([
       id="boot"
       role="button"
       tabindex="0"
-      @keydown.enter.prevent="dismissBoot"
+      @click="dismissBoot"
     >
       <div class="boot-body">
         <div
@@ -296,173 +332,21 @@ useSchemaOrg([
       </nav>
     </header>
 
+    <SceneNav :active="activeStop" />
+    <p v-if="activeStop === -1" class="scroll-hint">{{ t('scroll') }}</p>
+    <HintBar v-if="hintVisible" :text="t('monitor.offHint')" />
+
     <main id="content">
       <h1 class="sr-only">{{ t('meta.h1') }}</h1>
-
-      <section
-        id="screen-ab"
-        class="screen"
-        data-screen="ab"
-        aria-labelledby="h-ab"
-      >
-        <h2 id="h-ab">{{ t('sections.about') }}</h2>
-        <dl class="about-list">
-          <dt>{{ t('about.role') }}</dt>
-          <dd>{{ localized(about.role) }}</dd>
-          <dt>{{ t('about.does') }}</dt>
-          <dd>{{ localized(about.does) }}</dd>
-          <dt>{{ t('about.experience') }}</dt>
-          <dd>{{ localized(about.experience) }}</dd>
-          <dt>{{ t('about.stack') }}</dt>
-          <dd>{{ localized(about.stack) }}</dd>
-          <dt>{{ t('about.likes') }}</dt>
-          <dd>{{ localized(about.likes) }}</dd>
-        </dl>
-      </section>
-
-      <section
-        id="screen-fe"
-        class="screen"
-        data-screen="fe"
-        aria-labelledby="h-fe"
-      >
-        <h2 id="h-fe">{{ t('sections.frontend') }}</h2>
-        <div v-for="group in frontendSkills" :key="group.key" class="skill-group">
-          <h3>{{ group.label }}</h3>
-          <ul>
-            <li v-for="item in group.items" :key="item">{{ item }}</li>
-          </ul>
-        </div>
-      </section>
-
-      <section
-        id="screen-be"
-        class="screen"
-        data-screen="be"
-        aria-labelledby="h-be"
-      >
-        <h2 id="h-be">{{ t('sections.backend') }}</h2>
-        <div v-for="group in backendSkills" :key="group.key" class="skill-group">
-          <h3>{{ group.label }}</h3>
-          <ul>
-            <li v-for="item in group.items" :key="item">{{ item }}</li>
-          </ul>
-        </div>
-      </section>
-
-      <section
-        id="screen-pl"
-        class="screen"
-        data-screen="pl"
-        aria-labelledby="h-pl"
-      >
-        <h2 id="h-pl">{{ t('sections.projects') }}</h2>
-        <p class="dim">{{ t('projects.commits') }}</p>
-        <ul class="project-list">
-          <li v-for="project in projects" :key="project.hash">
-            <article>
-              <h3>{{ project.name }}</h3>
-              <p class="dim">
-                <span class="hash">{{ project.hash }}</span> ·
-                {{ t('projects.branch') }} {{ project.branch }} ·
-                {{ t('projects.role') }}: {{ localized(project.role) }}
-              </p>
-              <p>{{ projectDescription(project) }}</p>
-              <ul class="tags">
-                <li v-for="item in project.stack" :key="item">{{ item }}</li>
-              </ul>
-              <p class="links">
-                <a
-                  v-if="project.demo"
-                  :href="resolveHref(project.demo)"
-                  target="_blank"
-                  rel="noopener"
-                >{{ t('projects.demo') }}</a>
-                <a
-                  v-if="project.code"
-                  :href="resolveHref(project.code)"
-                  target="_blank"
-                  rel="noopener"
-                >{{ t('projects.code') }}</a>
-              </p>
-            </article>
-          </li>
-        </ul>
-      </section>
-
-      <section
-        id="screen-pd"
-        class="screen"
-        data-screen="pd"
-        aria-labelledby="h-pd"
-      >
-        <h2 id="h-pd">{{ t('sections.projectDetail') }}</h2>
-        <article>
-          <h3>{{ selectedProject.name }}</h3>
-          <p class="dim">
-            <span class="hash">{{ selectedProject.hash }}</span> ·
-            {{ t('projects.branch') }} {{ selectedProject.branch }} ·
-            {{ t('projects.role') }}: {{ localized(selectedProject.role) }}
-          </p>
-          <p>{{ projectDescription(selectedProject) }}</p>
-          <p class="dim">{{ t('projects.screenshotsTodo') }}</p>
-          <ul class="tags">
-            <li v-for="item in selectedProject.stack" :key="item">{{ item }}</li>
-          </ul>
-          <p class="links">
-            <a
-              v-if="selectedProject.demo"
-              :href="resolveHref(selectedProject.demo)"
-              target="_blank"
-              rel="noopener"
-            >{{ t('projects.demo') }}</a>
-            <a
-              v-if="selectedProject.code"
-              :href="resolveHref(selectedProject.code)"
-              target="_blank"
-              rel="noopener"
-            >{{ t('projects.code') }}</a>
-          </p>
-        </article>
-      </section>
-
-      <section
-        id="screen-tm"
-        class="screen"
-        data-screen="tm"
-        aria-labelledby="h-tm"
-      >
-        <h2 id="h-tm">{{ t('sections.terminal') }}</h2>
-        <pre class="terminal-preview">$ help
-{{ t('terminal.welcome') }}
-{{ t('terminal.hint') }}</pre>
-      </section>
-
-      <section
-        id="screen-ct"
-        class="screen"
-        data-screen="ct"
-        aria-labelledby="h-ct"
-      >
-        <h2 id="h-ct">{{ t('sections.contacts') }}</h2>
-        <ul class="contact-list">
-          <li>
-            <a :href="`mailto:${contacts.email}`">
-              {{ t('contacts.write') }} — {{ contacts.email }}
-            </a>
-          </li>
-          <li>
-            <a :href="contacts.github" target="_blank" rel="noopener">
-              {{ t('contacts.github') }} ↗
-            </a>
-          </li>
-          <li>
-            <a :href="contacts.habr" target="_blank" rel="noopener">
-              {{ t('contacts.habr') }} ↗
-            </a>
-          </li>
-        </ul>
-      </section>
+      <ScreenAbout />
+      <ScreenFrontend />
+      <ScreenBackend />
+      <ScreenProjectsList />
+      <ScreenProjectDetail />
+      <ScreenTerminal />
+      <ScreenContacts />
     </main>
+
+    <div class="scroll-spacer" aria-hidden="true" />
   </div>
 </template>
