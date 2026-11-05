@@ -8,7 +8,8 @@
   },
   "nav": {
     "language": "Language",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "overview": "Overview"
   },
   "sections": {
     "about": "About",
@@ -24,7 +25,10 @@
     "does": "Does",
     "experience": "Experience",
     "stack": "Stack",
-    "likes": "Likes"
+    "likes": "Likes",
+    "frontendButton": "Frontend →",
+    "projectsButton": "Projects →",
+    "replay": "Replay"
   },
   "projects": {
     "commits": "6 commits · work, personal",
@@ -33,7 +37,9 @@
     "demo": "Live demo ↗",
     "code": "Code ↗",
     "descriptionTodo": "Description coming soon",
-    "screenshotsTodo": "Screenshots coming soon"
+    "screenshotsTodo": "Screenshots coming soon",
+    "usedIn": "Used in",
+    "screenshot": "[screenshot {n}/3]"
   },
   "contacts": {
     "write": "Write an email",
@@ -41,13 +47,18 @@
     "copied": "copied",
     "clickToCopy": "click to copy",
     "github": "GitHub",
-    "habr": "Habr Career"
+    "habr": "Habr Career",
+    "connected": "Connected."
   },
   "terminal": {
     "welcome": "Welcome. Type help, or tap a command below.",
     "hint": "The interactive terminal will be available in the 3D version."
   },
   "boot": {
-    "ready": "Press Enter to boot"
-  }
+    "ready": "Press any key or click to boot"
+  },
+  "monitor": {
+    "offHint": "This monitor is off. Press the power button on its bezel."
+  },
+  "scroll": "scroll ↓"
 }

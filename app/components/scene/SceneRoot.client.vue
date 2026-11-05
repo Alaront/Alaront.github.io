@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SceneApi } from '~/scene'
+import type { SceneApi, ScreenKey } from '~/scene'
 
 const canvas = ref<HTMLCanvasElement | null>(null)
 let api: SceneApi | undefined
@@ -9,8 +9,27 @@ onMounted(async () => {
   const { createScene } = await import('~/scene')
   if (disposed || !canvas.value) return
 
+  const overlays: Partial<Record<ScreenKey, HTMLElement>> = {}
+  document
+    .querySelectorAll<HTMLElement>('.screen[data-screen]')
+    .forEach((element) => {
+      const key = element.dataset.screen as ScreenKey | undefined
+      if (key) overlays[key] = element
+    })
+
   try {
-    api = createScene({ canvas: canvas.value })
+    api = createScene({
+      canvas: canvas.value,
+      overlays,
+      onActiveStopChange: (index) => {
+        window.dispatchEvent(
+          new CustomEvent('scene-active-stop', { detail: index }),
+        )
+      },
+      onHintChange: (visible) => {
+        window.dispatchEvent(new CustomEvent('scene-hint', { detail: visible }))
+      },
+    })
     document.documentElement.classList.add('scene-on')
     window.dispatchEvent(new Event('scene-ready'))
   } catch (error) {

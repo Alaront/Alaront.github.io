@@ -14,6 +14,12 @@ export default defineNuxtConfig({
   app: {
     baseURL: process.env.NUXT_APP_BASE_URL || '/',
   },
+  components: [
+    {
+      path: '~/components',
+      pathPrefix: false,
+    },
+  ],
   runtimeConfig: {
     public: {
       siteUrl,
@@ -88,5 +94,9 @@ export default defineNuxtConfig({
       crawlLinks: true,
     },
   },
-  css: ['~/assets/css/tokens.css', '~/assets/css/main.css'],
+  css: [
+    '~/assets/css/tokens.css',
+    '~/assets/css/main.css',
+    '~/assets/css/screens.css',
+  ],
 })
