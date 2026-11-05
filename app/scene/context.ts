@@ -29,6 +29,7 @@ export interface Monitor {
   t0: number
   pressedAt: number
   autoPowered: boolean
+  frameKey: number
 }
 
 export interface Stop {

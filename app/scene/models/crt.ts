@@ -170,6 +170,7 @@ export function createCrt(
     t0: 0,
     pressedAt: -1e9,
     autoPowered: false,
+    frameKey: -1,
   }
 
   hit.userData.monitor = monitor
