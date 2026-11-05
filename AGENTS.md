@@ -43,8 +43,9 @@ CI/CD and deployment are intentionally deferred to the final stage of developmen
 - Camera stops and `matrix3d` projection live in `app/scene/camera/`; monitor power transitions live in `app/scene/screens/state.ts` with unit tests.
 - Screen content is in `app/components/screens/`; the page renders semantic fallback HTML and `html.scene-on` turns `.screen` sections into fixed 640×480 overlays. Navigation and hints are `SceneNav.vue` and `HintBar.vue`.
 - The boot screen streams a scrollable log and closes on any key or click (modifier keys and F-keys excluded). Terminal credentials/sudo password are in `app/content/terminal.ts`.
+- Audio is synthesized in `app/scene/audio/`; prop reactions live in `app/scene/interactions/`. No audio files are shipped. The SND toggle and VOL slider use `useAudioSettings` and `localStorage`; audio unlocks on the first user gesture.
 - `app/pages/__dev/models.vue` is a dev-only model gallery (route `/__dev/models`), excluded from production by `pages:extend` in `nuxt.config.ts`.
-- Model parity fixtures live in `tests/fixtures/model-parity.ts`; camera/overlay integration tests live in `tests/unit/camera-overlays.test.ts`; both build models in Node without WebGL.
+- Model parity fixtures live in `tests/fixtures/model-parity.ts`; sound golden-test data lives in `tests/fixtures/sounds.json`. Tests build models in Node without WebGL and compare exact audio recipe events.
 - `public/` is served at the site root. It contains `.nojekyll`, the old favicon, and the preserved legacy demo at `public/pages/portfolio/valorant/production/`.
 - Production base URL is `/`; the base URL for a future staging deploy is reserved via `NUXT_APP_BASE_URL`.
 - Pinned stack: Nuxt 4.6.2, `three` 0.128.0 (never update), `@fontsource/ubuntu-mono` (self-hosted, no external CDNs).

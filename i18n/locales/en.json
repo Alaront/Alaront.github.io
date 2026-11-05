@@ -60,5 +60,6 @@
   "monitor": {
     "offHint": "This monitor is off. Press the power button on its bezel."
   },
-  "scroll": "scroll ↓"
+  "scroll": "scroll ↓",
+  "volume": "Volume"
 }

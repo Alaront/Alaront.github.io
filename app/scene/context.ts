@@ -60,10 +60,19 @@ export interface SceneContext {
   phosphor: string
 }
 
+export interface SceneAudioApi {
+  unlock: () => Promise<void>
+  setMuted: (muted: boolean) => void
+  setVolume: (volume: number) => void
+  playUiClick: () => void
+}
+
 export interface SceneApi {
   scene: THREE.Scene
   camera: THREE.PerspectiveCamera
   renderer: THREE.WebGLRenderer
   context: SceneContext
+  audio: SceneAudioApi
+  resetView: () => void
   dispose: () => void
 }

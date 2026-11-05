@@ -183,6 +183,9 @@ a:hover {
   top: calc(env(safe-area-inset-top, 0px) + 10px);
   right: 12px;
   z-index: 10;
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
 }
 
 #top nav {
@@ -204,6 +207,51 @@ a:hover {
 
 #top span {
   color: var(--dim);
+}
+
+#top .sound-btn {
+  padding: 6px 10px;
+  color: var(--ph);
+  font: inherit;
+  background: rgba(6, 16, 11, 0.7);
+  border: 1px solid var(--dim);
+  cursor: pointer;
+}
+
+#top .sound-btn[aria-pressed='false'] {
+  color: var(--dim);
+}
+
+.volume-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 8px;
+  color: var(--ph);
+  font-size: 12px;
+  background: rgba(6, 16, 11, 0.7);
+  border: 1px solid var(--dim);
+}
+
+.volume-control.muted {
+  opacity: 0.55;
+}
+
+.volume-control input[type='range'] {
+  width: 90px;
+  accent-color: var(--ph);
+  cursor: pointer;
+}
+
+.volume-label {
+  color: var(--dim);
+}
+
+.volume-value {
+  min-width: 32px;
+  color: var(--mint);
+  text-align: right;
 }
 
 #content {
