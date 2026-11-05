@@ -17,6 +17,11 @@ body {
   color: var(--mint);
 }
 
+html.boot-lock,
+html.boot-lock body {
+  overflow: hidden;
+}
+
 body {
   font-family: 'Ubuntu Mono', monospace;
   font-size: 17px;
@@ -67,17 +72,23 @@ a:hover {
   position: fixed;
   inset: 0;
   z-index: 30;
-  padding: 8vh 6vw;
+  padding: 6vh 5vw;
   background: #000;
   color: var(--ph);
-  font-size: 17px;
-  line-height: 1.6;
+  font-size: 15px;
+  line-height: 1.45;
 }
 
 #boot pre {
   margin: 0;
   font: inherit;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.boot-log {
+  height: min(62vh, 560px);
+  overflow: hidden;
 }
 
 .boot-ready {
@@ -257,6 +268,15 @@ html.scene-on #content {
 }
 
 @media (max-width: 640px) {
+  #boot {
+    padding: 5vh 4vw;
+    font-size: 13px;
+  }
+
+  .boot-log {
+    height: 55vh;
+  }
+
   #content {
     padding: 72px 12px 32px;
   }

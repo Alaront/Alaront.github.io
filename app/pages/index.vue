@@ -7,6 +7,7 @@ import {
   projects,
 } from '~/content'
 import type { LocalizedString, Project } from '~/content/types'
+import { bootLog } from '~/content/bootLog'
 
 const config = useRuntimeConfig()
 const { locale, t } = useI18n()
@@ -15,11 +16,47 @@ const switchLocalePath = useSwitchLocalePath()
 const bootVisible = ref(true)
 const sceneReady = ref(false)
 const bootRequested = ref(false)
+const bootLogEl = ref<HTMLElement | null>(null)
+const visibleBootLines = ref(6)
+const bootDone = ref(false)
+let bootTimer: ReturnType<typeof setInterval> | undefined
+
+const bootLines = computed(() =>
+  bootLog.slice(0, visibleBootLines.value).join('\n'),
+)
+
+const scrollBootLog = async () => {
+  await nextTick()
+  if (bootLogEl.value) {
+    bootLogEl.value.scrollTop = bootLogEl.value.scrollHeight
+  }
+}
+
+const startBootLog = () => {
+  if (bootTimer || bootDone.value) return
+
+  bootTimer = setInterval(() => {
+    visibleBootLines.value = Math.min(
+      visibleBootLines.value + 1,
+      bootLog.length,
+    )
+    void scrollBootLog()
+
+    if (visibleBootLines.value >= bootLog.length) {
+      clearInterval(bootTimer)
+      bootTimer = undefined
+      bootDone.value = true
+      void scrollBootLog()
+    }
+  }, 55)
+}
 
 const sceneIsOn = () =>
   document.documentElement.classList.contains('scene-on')
 
 const dismissBoot = () => {
+  if (!bootDone.value) return
+
   if (!sceneReady.value && !sceneIsOn()) {
     bootRequested.value = true
     return
@@ -38,10 +75,20 @@ const onSceneFailed = () => {
 }
 
 const onKeydown = (event: KeyboardEvent) => {
-  if (!bootVisible.value || event.key !== 'Enter') return
+  if (!bootVisible.value || !bootDone.value || event.key !== 'Enter') return
   event.preventDefault()
   dismissBoot()
 }
+
+watch(
+  bootVisible,
+  (visible) => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('boot-lock', visible)
+    }
+  },
+  { immediate: true },
+)
 
 onMounted(() => {
   window.addEventListener('scene-ready', onSceneReady)
@@ -49,12 +96,16 @@ onMounted(() => {
   window.addEventListener('keydown', onKeydown)
 
   if (sceneIsOn()) onSceneReady()
+  startBootLog()
+  void scrollBootLog()
 })
 
 onBeforeUnmount(() => {
+  if (bootTimer) clearInterval(bootTimer)
   window.removeEventListener('scene-ready', onSceneReady)
   window.removeEventListener('scene-failed', onSceneFailed)
   window.removeEventListener('keydown', onKeydown)
+  document.documentElement.classList.remove('boot-lock')
 })
 
 const currentLocale = computed<'en' | 'ru'>(() =>
@@ -172,11 +223,12 @@ useSchemaOrg([
       tabindex="0"
       @keydown.enter.prevent="dismissBoot"
     >
-      <pre>ALARONT BIOS v1.0
-> checking memory... OK
-> mounting /dev/portfolio... OK
-> loading assets... [####################] 100%</pre>
-      <p class="boot-ready">{{ t('boot.ready') }}</p>
+      <div ref="bootLogEl" class="boot-log" aria-hidden="true">
+        <pre>{{ bootLines }}</pre>
+      </div>
+      <p v-if="bootDone" class="boot-ready" aria-live="polite">
+        {{ t('boot.ready') }}
+      </p>
     </div>
 
     <a class="skip-link" href="#content">{{ t('nav.skip') }}</a>
