@@ -1,29 +1,45 @@
 # AGENTS.md
 
-Personal portfolio site for https://alaront.github.io, built with Vite, Pug, and SASS and deployed via GitHub Pages.
+Portfolio 3D for https://alaront.github.io. Nuxt 4 static site (SSG) deployed to GitHub Pages. This branch is the redesign; the old Vite/Pug/SASS site remains on `master`.
 
 ## Commands
 
-- `npm install` then `npm run dev` — Vite dev server.
-- `npm run build` — production build into `dist/`. There are no lint, test, or typecheck scripts; a successful build is the only verification step.
-- `npm run preview` — serve the built site.
-- Use npm: CI (`.github/workflows/main.yml`) runs `npm install` from `package-lock.json` on Node 18. `yarn.lock` is untracked and not used by CI.
-- Pushes to `master` deploy automatically (build → upload `dist` → GitHub Pages). Do not change the `dist` output path.
+- Node `22.22.3` (`.nvmrc`; Nuxt 4.6.2 requires `>=22.22.3`). Run `nvm use` first.
+- `npm ci` or `npm install` — install dependencies.
+- `npm run dev` — Nuxt dev server.
+- `npm run lint` — ESLint.
+- `npm run typecheck` — Nuxt typecheck (`vue-tsc`).
+- `npm run test` — Vitest. Single file: `npx vitest run tests/unit/foo.test.ts`.
+- `npm run generate` — static output in `.output/public` (not `dist`).
+- `npm run preview` — preview the generated site.
+- `npm run check:seo` — currently a placeholder; implemented in stage 02.
+- Verification order: `lint` → `typecheck` → `test` → `generate` → `check:seo`.
 
-## How the site is wired
+## Branches and workflow
 
-- Single entry point: `index.html`. `main.js` starts fullpage.js (`scripts/page.js`) and Swiper/lightGallery (`scripts/slider.js`).
-- Pug templates are referenced from `index.html` as `<template data-type="pug" data-src="./components/...">` and inlined at build time by `vite-plugin-pug-transformer`. Add new section/block template tags there; Pug `include` works normally inside `.pug` files.
-- Styles use indented `.sass` syntax (not SCSS). `style/index.sass` imports `style/components/index.sass`, so new component partials must be added there too.
-- Assets under `assets/` are referenced with root-absolute paths (`/assets/...`) from Pug and SASS, so Vite hashes and bundles them. `public/` is copied as-is. Keep URLs root-absolute because the site is served from the domain root.
-- `pages/` is copied verbatim into `dist/pages/` by `vite-plugin-static-copy` and is not part of the Vite graph.
-- `pages/portfolio/valorant/` is a separate Gulp/Pug demo with its own `package.json`. Edit its `src/`, then run `npm install` and `npm run build` inside that directory to regenerate the checked-in `production/` folder. The root build only copies it; it never rebuilds it.
+- `master` — production and old portfolio. Do not touch until the final launch stage.
+- `redesign-portfolio` — integration branch (equivalent of `develop`).
+- `stage/NN-name` — one stage, branched from `redesign-portfolio`; merge only after owner acceptance.
+- Conventional Commits (`feat:`, `fix:`, `chore:`, `test:`, `docs:`, `ci:`).
 
-## Conventions and gotchas
+## CI/CD and deployment
 
-- fullpage anchors are hardcoded in `scripts/page.js` as `['about', 'skills', 'portfolio', 'portfolioSlider', 'footer']`; header menu `data-type` values and active-state logic depend on them.
-- Portfolio slides are ordered by includes in `components/portfolio/index.pug`, and that order must match `.portfolio__items li[data-index]` in `components/blocks/portfolio.pug` because `data-index` is passed to `fullpage.moveTo`.
-- Yandex Metrika is injected by `components/blocks/metrika.pug` only when `process.env.NODE_ENV === 'production'`, so `ym()` is undefined during `npm run dev`. Slide links use `data-id` and portfolio items use `data-index` for Metrika goals in `scripts/page.js`.
-- Slide `data-src` attributes are overwritten at runtime by `Slider.preparingUrl()` from each `<img>` `src`; do not rely on the `data-src` values in Pug, some are stale.
-- JS behavior hooks use `js-` prefixed classes (`.js-theme-btn`, `.js-portfolio-slider`, `.js-portfolio-gallery`), while styling uses BEM-style class names.
-- fullpage.js initializes only when `window.innerHeight > 560` (`Page.checkSystem`); on shorter viewports menu navigation is intentionally not wired.
+CI/CD and deployment are intentionally deferred to the final stage of development. Do not add or modify `.github/workflows` until then. The existing `.github/workflows/main.yml` belongs to the legacy site on `master` and is not part of the redesign.
+
+## Local reference package
+
+`doc/` is the architect's local documentation package and is gitignored; it may be absent in a fresh clone or CI.
+
+- Source of truth: `doc/docs/00-architecture-and-rules.md`, then `doc/docs/01…08-*.md`.
+- Behavior reference: `doc/reference/prototype-v3.html` and `doc/reference/source-chunks/`.
+- Implementation plan and project docs (`LEGACY.md`, `DECISIONS.md`, `QUESTIONS.md`, `PERF.md`, `QA-REPORT.md`, `POST-LAUNCH.md`) also live in `doc/` and are not committed.
+- Build, tests and CI must not read `doc/`. Copy required reference data into tracked fixtures, e.g. `doc/sounds/sounds.json` → `tests/fixtures/sounds.json`, model parity numbers → `tests/fixtures/model-parity.ts`.
+- `doc/models/*.glb` and `doc/sounds/*.wav` are reference renders only. Runtime models are procedural and sounds are synthesized with Web Audio; do not ship or load those files.
+
+## Architecture notes
+
+- Nuxt app code is in `app/`: `app/pages/`, `app/assets/css/`; later stages add `app/scene/`, `app/content/`, `app/components/`.
+- `public/` is served at the site root. It contains `.nojekyll`, the old favicon, and the preserved legacy demo at `public/pages/portfolio/valorant/production/`.
+- Production base URL is `/`; the base URL for a future staging deploy is reserved via `NUXT_APP_BASE_URL`.
+- Pinned stack: Nuxt 4.6.2, `three` 0.128.0 (never update), `@fontsource/ubuntu-mono` (self-hosted, no external CDNs).
+- `doc/DECISIONS.md` records deliberate deviations; `doc/QUESTIONS.md` is for unresolved questions.
