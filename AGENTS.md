@@ -40,8 +40,11 @@ CI/CD and deployment are intentionally deferred to the final stage of developmen
 
 - Nuxt app code is in `app/`: `app/pages/`, `app/assets/css/`, `app/content/`, `app/components/`, and `app/scene/`.
 - `app/scene/` is framework-free TypeScript (no Vue imports). `SceneRoot.client.vue` mounts the canvas, `app/scene/index.ts` exposes `createScene()` and `dispose()`.
+- Camera stops and `matrix3d` projection live in `app/scene/camera/`; monitor power transitions live in `app/scene/screens/state.ts` with unit tests.
+- Screen content is in `app/components/screens/`; the page renders semantic fallback HTML and `html.scene-on` turns `.screen` sections into fixed 640×480 overlays. Navigation and hints are `SceneNav.vue` and `HintBar.vue`.
+- The boot screen streams a scrollable log and closes on any key or click (modifier keys and F-keys excluded). Terminal credentials/sudo password are in `app/content/terminal.ts`.
 - `app/pages/__dev/models.vue` is a dev-only model gallery (route `/__dev/models`), excluded from production by `pages:extend` in `nuxt.config.ts`.
-- Model parity fixtures live in `tests/fixtures/model-parity.ts`; `tests/unit/model-parity.test.ts` builds models in Node without WebGL.
+- Model parity fixtures live in `tests/fixtures/model-parity.ts`; camera/overlay integration tests live in `tests/unit/camera-overlays.test.ts`; both build models in Node without WebGL.
 - `public/` is served at the site root. It contains `.nojekyll`, the old favicon, and the preserved legacy demo at `public/pages/portfolio/valorant/production/`.
 - Production base URL is `/`; the base URL for a future staging deploy is reserved via `NUXT_APP_BASE_URL`.
 - Pinned stack: Nuxt 4.6.2, `three` 0.128.0 (never update), `@fontsource/ubuntu-mono` (self-hosted, no external CDNs).
