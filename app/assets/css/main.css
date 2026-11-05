@@ -1,0 +1,47 @@
+@import '@fontsource/ubuntu-mono/latin-400.css';
+@import '@fontsource/ubuntu-mono/latin-700.css';
+@import '@fontsource/ubuntu-mono/cyrillic-400.css';
+@import '@fontsource/ubuntu-mono/cyrillic-700.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--room);
+  color: var(--mint);
+}
+
+body {
+  font-family: 'Ubuntu Mono', monospace;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.placeholder {
+  display: grid;
+  min-height: 100vh;
+  place-content: center;
+  padding: 24px;
+}
+
+.placeholder h1 {
+  margin: 0 0 12px;
+  color: var(--ph);
+  font-size: clamp(40px, 8vw, 88px);
+  line-height: 1;
+}
+
+.placeholder p {
+  margin: 0;
+  color: var(--dim);
+}
+
+.placeholder .prompt {
+  color: var(--amber);
+}
