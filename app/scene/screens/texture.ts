@@ -56,6 +56,7 @@ export class ScreenTexture {
   readonly kind: MonitorKind
   readonly key?: ScreenKey
   state: MonitorState
+  phosphor = '#6bff9e'
   dirty = true
   snapshot?: HTMLCanvasElement
   t0 = 0
@@ -152,7 +153,7 @@ export class ScreenTexture {
     context.fillStyle = '#06100b'
     context.fillRect(0, 0, 256, 192)
     context.font = 'bold 16px "Ubuntu Mono", monospace'
-    context.fillStyle = '#6bff9e'
+    context.fillStyle = this.phosphor
 
     const lines = this.key ? SCREEN_LINES[this.key] : []
     lines.forEach((line, index) => {

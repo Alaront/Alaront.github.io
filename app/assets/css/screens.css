@@ -350,24 +350,60 @@
   margin: 2px 0 16px;
 }
 
-.terminal-preview {
+.terminal-output {
+  height: 300px;
+  padding: 0;
   margin: 0;
+  overflow: hidden;
   color: var(--mint);
   font: inherit;
+  line-height: 1.35;
   white-space: pre-wrap;
+}
+
+.terminal-input-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.terminal-input-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 2px 0;
+  color: var(--mint);
+  font: inherit;
+  font-size: 16px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--dim);
+  outline: 0;
+}
+
+.terminal-input-row input:focus {
+  border-color: var(--amber);
 }
 
 .terminal-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
+  gap: 6px;
+  margin-top: 8px;
 }
 
-.terminal-chips span {
+.terminal-chips button {
   padding: 2px 8px;
   color: var(--ph);
+  font: inherit;
+  background: none;
   border: 1px solid var(--dim);
+  cursor: pointer;
+}
+
+.terminal-chips button:hover {
+  color: var(--amber);
+  border-color: var(--amber);
 }
 
 .scene-nav {

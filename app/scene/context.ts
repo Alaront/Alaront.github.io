@@ -65,6 +65,8 @@ export interface SceneAudioApi {
   setMuted: (muted: boolean) => void
   setVolume: (volume: number) => void
   playUiClick: () => void
+  playUiKey: () => void
+  playDing: () => void
 }
 
 export interface SceneApi {
@@ -73,6 +75,11 @@ export interface SceneApi {
   renderer: THREE.WebGLRenderer
   context: SceneContext
   audio: SceneAudioApi
+  setPhosphor: (color: string) => void
+  glitch: () => void
+  brick: () => void
+  freeze: () => void
+  rebootMonitors: () => void
   resetView: () => void
   dispose: () => void
 }

@@ -42,6 +42,7 @@ CI/CD and deployment are intentionally deferred to the final stage of developmen
 - `app/scene/` is framework-free TypeScript (no Vue imports). `SceneRoot.client.vue` mounts the canvas, `app/scene/index.ts` exposes `createScene()` and `dispose()`.
 - Camera stops and `matrix3d` projection live in `app/scene/camera/`; monitor power transitions live in `app/scene/screens/state.ts` with unit tests.
 - Screen content is in `app/components/screens/`; the page renders semantic fallback HTML and `html.scene-on` turns `.screen` sections into fixed 640×480 overlays. Navigation and hints are `SceneNav.vue` and `HintBar.vue`.
+- Terminal commands are pure functions in `app/content/terminal.ts`; `ScreenTerminal.vue` applies typed effects (`goto`, `theme`, `sound`, `lang`, `glitch`, `matrix`, `ding`, `clear`, `sudo`, `brick`, `freeze`, `reboot`). The sudo prompt checks the `sudoPassword` constant (`warrior4321`). Scene bridge events are `scene-theme`, `scene-glitch`, and `scene-audio-*`.
 - The boot screen streams a scrollable log and closes on any key or click (modifier keys and F-keys excluded). Terminal credentials/sudo password are in `app/content/terminal.ts`.
 - Audio is synthesized in `app/scene/audio/`; prop reactions live in `app/scene/interactions/`. No audio files are shipped. The SND toggle and VOL slider use `useAudioSettings` and `localStorage`; audio unlocks on the first user gesture.
 - `app/pages/__dev/models.vue` is a dev-only model gallery (route `/__dev/models`), excluded from production by `pages:extend` in `nuxt.config.ts`.

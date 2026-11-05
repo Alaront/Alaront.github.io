@@ -56,6 +56,42 @@ onMounted(async () => {
       api?.resetView()
     }
 
+    const onTheme = (event: Event) => {
+      api?.setPhosphor((event as CustomEvent<string>).detail)
+      document.documentElement.style.setProperty(
+        '--ph',
+        (event as CustomEvent<string>).detail,
+      )
+    }
+
+    const onGlitch = () => {
+      api?.glitch()
+    }
+
+    const onBrick = () => {
+      api?.brick()
+    }
+
+    const onFreeze = () => {
+      api?.freeze()
+    }
+
+    const onReboot = () => {
+      api?.rebootMonitors()
+    }
+
+    const onAudioKey = () => {
+      api?.audio.playUiKey()
+    }
+
+    const onAudioDing = () => {
+      api?.audio.playDing()
+    }
+
+    const onAudioClick = () => {
+      api?.audio.playUiClick()
+    }
+
     const onUiClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null
       if (
@@ -70,11 +106,27 @@ onMounted(async () => {
     window.addEventListener('pointerdown', unlockAudio)
     window.addEventListener('keydown', unlockAudio)
     window.addEventListener('scene-reset-view', onResetView)
+    window.addEventListener('scene-theme', onTheme)
+    window.addEventListener('scene-glitch', onGlitch)
+    window.addEventListener('scene-brick', onBrick)
+    window.addEventListener('scene-freeze', onFreeze)
+    window.addEventListener('scene-reboot', onReboot)
+    window.addEventListener('scene-audio-key', onAudioKey)
+    window.addEventListener('scene-audio-ding', onAudioDing)
+    window.addEventListener('scene-audio-click', onAudioClick)
     document.addEventListener('click', onUiClick)
     removeAudioListeners = () => {
       window.removeEventListener('pointerdown', unlockAudio)
       window.removeEventListener('keydown', unlockAudio)
       window.removeEventListener('scene-reset-view', onResetView)
+      window.removeEventListener('scene-theme', onTheme)
+      window.removeEventListener('scene-glitch', onGlitch)
+      window.removeEventListener('scene-brick', onBrick)
+      window.removeEventListener('scene-freeze', onFreeze)
+      window.removeEventListener('scene-reboot', onReboot)
+      window.removeEventListener('scene-audio-key', onAudioKey)
+      window.removeEventListener('scene-audio-ding', onAudioDing)
+      window.removeEventListener('scene-audio-click', onAudioClick)
       document.removeEventListener('click', onUiClick)
     }
   } catch (error) {

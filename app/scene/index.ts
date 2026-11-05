@@ -70,6 +70,8 @@ export function createScene({
   let smoothPointerY = 0
   let lastActiveStop = -2
   let lastHint = false
+  let frozen = false
+  let bricked = false
 
   const position = new THREE.Vector3()
   const target = new THREE.Vector3()
@@ -88,6 +90,10 @@ export function createScene({
   }
 
   const onCanvasPointerMove = (event: PointerEvent) => {
+    if (frozen) {
+      canvas.style.cursor = 'default'
+      return
+    }
     pointer.set(
       (event.clientX / window.innerWidth) * 2 - 1,
       -((event.clientY / window.innerHeight) * 2 - 1),
@@ -101,6 +107,7 @@ export function createScene({
   }
 
   const onCanvasClick = (event: MouseEvent) => {
+    if (frozen) return
     pointer.set(
       (event.clientX / window.innerWidth) * 2 - 1,
       -((event.clientY / window.innerHeight) * 2 - 1),
@@ -114,7 +121,23 @@ export function createScene({
         | SceneContext['monitors'][number]
         | undefined
       if (monitor) {
-        toggle(monitor, performance.now())
+        const now = performance.now()
+        if (bricked) {
+          if (monitor.state === 'off' || monitor.state === 'closing') {
+            monitor.state = 'noise'
+            recipes.monitorOn()
+          } else {
+            monitor.state = 'closing'
+            monitor.texture.capture()
+            recipes.monitorOff()
+          }
+          monitor.t0 = now
+          monitor.pressedAt = now
+          monitor.texture.markDirty()
+          return
+        }
+
+        toggle(monitor, now)
         if (monitor.state === 'boot') recipes.monitorOn()
         else if (monitor.state === 'closing') recipes.monitorOff()
         else if (monitor.state === 'noise') recipes.uiClick()
@@ -145,7 +168,20 @@ export function createScene({
     })
   })
 
+  const resetCamera = () => {
+    smoothedProgress = 0
+    getCameraPose(0, 0, stops, position, target)
+    camera.position.copy(position)
+    camera.lookAt(target)
+    camera.updateMatrixWorld()
+  }
+
   const stopLoop = startLoop((time) => {
+    if (frozen) {
+      renderer.render(scene, camera)
+      return
+    }
+
     const maxScroll =
       document.documentElement.scrollHeight - window.innerHeight
     const progress =
@@ -169,7 +205,7 @@ export function createScene({
     camera.lookAt(target)
     camera.updateMatrixWorld()
 
-    if (activeStop >= 0) {
+    if (activeStop >= 0 && !bricked) {
       for (const key of STOP_SCREENS[activeStop]!) {
         const monitor = context.monitorByKey[key]
         if (monitor && onArrive(monitor, time)) recipes.monitorOn()
@@ -263,13 +299,7 @@ export function createScene({
     camera,
     renderer,
     context,
-    resetView: () => {
-      smoothedProgress = 0
-      getCameraPose(0, 0, stops, position, target)
-      camera.position.copy(position)
-      camera.lookAt(target)
-      camera.updateMatrixWorld()
-    },
+    resetView: resetCamera,
     audio: {
       unlock: async () => {
         await audioEngine.unlock()
@@ -278,6 +308,56 @@ export function createScene({
       setMuted: (muted) => audioEngine.setMuted(muted),
       setVolume: (volume) => audioEngine.setVolume(volume),
       playUiClick: recipes.uiClick,
+      playUiKey: recipes.uiKey,
+      playDing: recipes.uiDing,
+    },
+    setPhosphor: (color) => {
+      context.phosphor = color
+      document.documentElement.style.setProperty('--ph', color)
+      context.monitors.forEach((monitor) => {
+        monitor.texture.phosphor = color
+        monitor.texture.markDirty()
+      })
+    },
+    brick: () => {
+      bricked = true
+      frozen = false
+      context.monitors.forEach((monitor) => {
+        monitor.state = 'off'
+        monitor.autoPowered = true
+        monitor.t0 = 0
+        monitor.texture.markDirty()
+      })
+    },
+    freeze: () => {
+      frozen = true
+      Object.values(overlays).forEach((overlay) =>
+        overlay?.classList.remove('on'),
+      )
+    },
+    rebootMonitors: () => {
+      frozen = false
+      bricked = false
+      const now = performance.now()
+      context.monitors.forEach((monitor) => {
+        if (monitor.kind === 'content') {
+          monitor.state = 'boot'
+          monitor.t0 = now
+        } else if (monitor.kind === 'noise') {
+          monitor.state = 'noise'
+        }
+        monitor.autoPowered = true
+        monitor.texture.markDirty()
+      })
+    },
+    glitch: () => {
+      context.monitors.forEach((monitor) => {
+        if (monitor.state === 'on') {
+          monitor.state = 'boot'
+          monitor.t0 = performance.now()
+          monitor.texture.markDirty()
+        }
+      })
     },
     dispose: () => {
       stopLoop()
