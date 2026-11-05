@@ -37,6 +37,11 @@ onMounted(async () => {
       onHintChange: (visible) => {
         window.dispatchEvent(new CustomEvent('scene-hint', { detail: visible }))
       },
+      onAudioLevel: (level) => {
+        window.dispatchEvent(
+          new CustomEvent('scene-audio-level', { detail: level }),
+        )
+      },
     })
     api.audio.setMuted(muted.value)
     document.documentElement.classList.add('scene-on')

@@ -30,6 +30,7 @@ export interface CreateSceneOptions {
   overlays?: Partial<Record<ScreenKey, HTMLElement>>
   onActiveStopChange?: (index: number) => void
   onHintChange?: (visible: boolean) => void
+  onAudioLevel?: (level: number) => void
 }
 
 export function createScene({
@@ -37,6 +38,7 @@ export function createScene({
   overlays = {},
   onActiveStopChange,
   onHintChange,
+  onAudioLevel,
 }: CreateSceneOptions): SceneApi {
   const { renderer, scene, camera, resize } = createRenderer(canvas)
   const context: SceneContext = {
@@ -61,6 +63,7 @@ export function createScene({
   scene.add(createRoom(context))
   scene.updateMatrixWorld(true)
 
+
   let stops = computeStops(context, camera.aspect)
   let smoothedProgress = 0
   let pointerX = 0
@@ -69,6 +72,7 @@ export function createScene({
   let smoothPointerY = 0
   let lastActiveStop = -2
   let lastHint = false
+  let lastAudioLevelTime = 0
 
   const position = new THREE.Vector3()
   const target = new THREE.Vector3()
@@ -105,18 +109,20 @@ export function createScene({
       -((event.clientY / window.innerHeight) * 2 - 1),
     )
     raycaster.setFromCamera(pointer, camera)
-    const hit = raycaster.intersectObjects(context.hits, false)[0]
-    if (!hit) return
+    const hits = raycaster.intersectObjects(context.hits, false)
+    const hit = hits[0]
 
-    const monitor = hit.object.userData.monitor as
-      | SceneContext['monitors'][number]
-      | undefined
-    if (monitor) {
-      toggle(monitor, performance.now())
-      if (monitor.state === 'boot') recipes.monitorOn()
-      else if (monitor.state === 'closing') recipes.monitorOff()
-      else if (monitor.state === 'noise') recipes.uiClick()
-      return
+    if (hit) {
+      const monitor = hit.object.userData.monitor as
+        | SceneContext['monitors'][number]
+        | undefined
+      if (monitor) {
+        toggle(monitor, performance.now())
+        if (monitor.state === 'boot') recipes.monitorOn()
+        else if (monitor.state === 'closing') recipes.monitorOff()
+        else if (monitor.state === 'noise') recipes.uiClick()
+        return
+      }
     }
 
     const propHit = raycaster.intersectObjects(context.props, true)[0]
@@ -249,6 +255,11 @@ export function createScene({
         .map((monitor) => monitor.group.position.distanceTo(camera.position)),
     )
     ambient.update(noiseDistance)
+
+    if (time - lastAudioLevelTime > 80) {
+      lastAudioLevelTime = time
+      onAudioLevel?.(audioEngine.getLevel())
+    }
 
     context.animators.forEach((animate) => animate(time))
     context.effects = context.effects.filter((effect) => effect(time) !== false)

@@ -23,6 +23,8 @@ export interface SoundSink {
 export class AudioEngine implements SoundSink {
   private audioContext?: AudioContext
   private master?: GainNode
+  private analyser?: AnalyserNode
+  private levelData?: Uint8Array<ArrayBuffer>
   private noiseBuffer?: AudioBuffer
   private muted = false
 
@@ -54,7 +56,11 @@ export class AudioEngine implements SoundSink {
       const context = new AudioContextConstructor()
       const master = context.createGain()
       master.gain.value = this.muted ? 0 : 0.8
-      master.connect(context.destination)
+      const analyser = context.createAnalyser()
+      analyser.fftSize = 256
+      analyser.smoothingTimeConstant = 0.8
+      master.connect(analyser)
+      analyser.connect(context.destination)
 
       const buffer = context.createBuffer(1, context.sampleRate * 2, context.sampleRate)
       const data = buffer.getChannelData(0)
@@ -64,12 +70,27 @@ export class AudioEngine implements SoundSink {
 
       this.audioContext = context
       this.master = master
+      this.analyser = analyser
+      this.levelData = new Uint8Array(analyser.fftSize)
       this.noiseBuffer = buffer
     }
 
     if (this.audioContext.state === 'suspended') {
       await this.audioContext.resume()
     }
+  }
+
+  getLevel(): number {
+    if (!this.analyser || !this.levelData || this.muted) return 0
+
+    this.analyser.getByteTimeDomainData(this.levelData)
+    let sum = 0
+    for (const value of this.levelData) {
+      const normalized = (value - 128) / 128
+      sum += normalized * normalized
+    }
+    const rms = Math.sqrt(sum / this.levelData.length)
+    return Math.min(1, rms * 8)
   }
 
   setMuted(muted: boolean): void {
@@ -138,6 +159,8 @@ export class AudioEngine implements SoundSink {
     void this.audioContext?.close()
     this.audioContext = undefined
     this.master = undefined
+    this.analyser = undefined
+    this.levelData = undefined
     this.noiseBuffer = undefined
   }
 }

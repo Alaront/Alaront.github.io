@@ -1,5 +1,7 @@
 import type { AudioEngine } from './engine'
 
+const HISS_VOLUME = 0.05 / 3
+
 export class AmbientAudio {
   private readonly oscillators: OscillatorNode[] = []
   private hissGain?: GainNode
@@ -49,7 +51,8 @@ export class AmbientAudio {
     const context = this.engine.context
     if (!this.started || !context || !this.hissGain) return
 
-    const volume = distance < 7 ? 0.05 * Math.max(0, 1 - distance / 7) : 0
+    const volume =
+      distance < 7 ? HISS_VOLUME * Math.max(0, 1 - distance / 7) : 0
     this.hissGain.gain.setTargetAtTime(volume, context.currentTime, 0.1)
   }
 
