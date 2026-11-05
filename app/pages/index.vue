@@ -124,6 +124,8 @@ useSchemaOrg([
 
 <template>
   <div>
+    <SceneRoot />
+
     <div v-if="bootVisible" id="boot" role="status">
       <pre>ALARONT BIOS v1.0
 > checking memory... OK
