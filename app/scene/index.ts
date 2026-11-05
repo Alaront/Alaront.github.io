@@ -30,7 +30,6 @@ export interface CreateSceneOptions {
   overlays?: Partial<Record<ScreenKey, HTMLElement>>
   onActiveStopChange?: (index: number) => void
   onHintChange?: (visible: boolean) => void
-  onAudioLevel?: (level: number) => void
 }
 
 export function createScene({
@@ -38,7 +37,6 @@ export function createScene({
   overlays = {},
   onActiveStopChange,
   onHintChange,
-  onAudioLevel,
 }: CreateSceneOptions): SceneApi {
   const { renderer, scene, camera, resize } = createRenderer(canvas)
   const context: SceneContext = {
@@ -72,7 +70,6 @@ export function createScene({
   let smoothPointerY = 0
   let lastActiveStop = -2
   let lastHint = false
-  let lastAudioLevelTime = 0
 
   const position = new THREE.Vector3()
   const target = new THREE.Vector3()
@@ -256,11 +253,6 @@ export function createScene({
     )
     ambient.update(noiseDistance)
 
-    if (time - lastAudioLevelTime > 80) {
-      lastAudioLevelTime = time
-      onAudioLevel?.(audioEngine.getLevel())
-    }
-
     context.animators.forEach((animate) => animate(time))
     context.effects = context.effects.filter((effect) => effect(time) !== false)
     renderer.render(scene, camera)
@@ -277,6 +269,7 @@ export function createScene({
         ambient.start()
       },
       setMuted: (muted) => audioEngine.setMuted(muted),
+      setVolume: (volume) => audioEngine.setVolume(volume),
       playUiClick: recipes.uiClick,
     },
     dispose: () => {

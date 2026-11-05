@@ -11,7 +11,9 @@ const { locale, t } = useI18n()
 const switchLocalePath = useSwitchLocalePath()
 const {
   muted,
+  volume,
   ensure: ensureAudio,
+  setVolume,
   toggle: toggleAudio,
 } = useAudioSettings()
 
@@ -24,7 +26,6 @@ const bootDone = ref(false)
 const bootPinnedToBottom = ref(true)
 const activeStop = ref(-1)
 const hintVisible = ref(false)
-const audioLevel = ref(0)
 let bootTimer: ReturnType<typeof setInterval> | undefined
 
 const pseudoRandom = (index: number) => {
@@ -164,10 +165,6 @@ const onHintEvent = (event: Event) => {
   hintVisible.value = Boolean((event as CustomEvent<boolean>).detail)
 }
 
-const onAudioLevelEvent = (event: Event) => {
-  audioLevel.value = Number((event as CustomEvent<number>).detail) || 0
-}
-
 watch(
   bootVisible,
   (visible) => {
@@ -184,7 +181,6 @@ onMounted(() => {
   window.addEventListener('scene-failed', onSceneFailed)
   window.addEventListener('scene-active-stop', onActiveStopEvent)
   window.addEventListener('scene-hint', onHintEvent)
-  window.addEventListener('scene-audio-level', onAudioLevelEvent)
   window.addEventListener('keydown', onKeydown)
 
   if (sceneIsOn()) onSceneReady()
@@ -198,7 +194,6 @@ onBeforeUnmount(() => {
   window.removeEventListener('scene-failed', onSceneFailed)
   window.removeEventListener('scene-active-stop', onActiveStopEvent)
   window.removeEventListener('scene-hint', onHintEvent)
-  window.removeEventListener('scene-audio-level', onAudioLevelEvent)
   window.removeEventListener('keydown', onKeydown)
   document.documentElement.classList.remove('boot-lock')
 })
@@ -352,7 +347,11 @@ useSchemaOrg([
       >
         SND
       </button>
-      <VolumeMeter :level="audioLevel" :muted="muted" />
+      <VolumeSlider
+        :volume="volume"
+        :muted="muted"
+        @update:volume="setVolume"
+      />
     </header>
 
     <SceneNav :active="activeStop" />

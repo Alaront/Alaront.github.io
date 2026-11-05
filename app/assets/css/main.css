@@ -222,26 +222,36 @@ a:hover {
   color: var(--dim);
 }
 
-.volume-meter {
+.volume-control {
   display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 24px;
-  padding: 4px 8px;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 8px;
+  color: var(--ph);
+  font-size: 12px;
   background: rgba(6, 16, 11, 0.7);
   border: 1px solid var(--dim);
 }
 
-.volume-bar {
-  width: 3px;
-  background: var(--dim);
-  opacity: 0.35;
-  transition: background 0.12s, opacity 0.12s;
+.volume-control.muted {
+  opacity: 0.55;
 }
 
-.volume-bar.active {
-  background: var(--ph);
-  opacity: 1;
+.volume-control input[type='range'] {
+  width: 90px;
+  accent-color: var(--ph);
+  cursor: pointer;
+}
+
+.volume-label {
+  color: var(--dim);
+}
+
+.volume-value {
+  min-width: 32px;
+  color: var(--mint);
+  text-align: right;
 }
 
 #content {

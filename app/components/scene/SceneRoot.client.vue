@@ -3,13 +3,17 @@ import type { SceneApi, ScreenKey } from '~/scene'
 import { useAudioSettings } from '~/composables/useAudioSettings'
 
 const canvas = ref<HTMLCanvasElement | null>(null)
-const { muted, ensure: ensureAudio } = useAudioSettings()
+const { muted, volume, ensure: ensureAudio } = useAudioSettings()
 let api: SceneApi | undefined
 let disposed = false
 let removeAudioListeners = () => undefined
 
 watch(muted, (value) => {
   api?.audio.setMuted(value)
+})
+
+watch(volume, (value) => {
+  api?.audio.setVolume(value)
 })
 
 onMounted(async () => {
@@ -37,13 +41,9 @@ onMounted(async () => {
       onHintChange: (visible) => {
         window.dispatchEvent(new CustomEvent('scene-hint', { detail: visible }))
       },
-      onAudioLevel: (level) => {
-        window.dispatchEvent(
-          new CustomEvent('scene-audio-level', { detail: level }),
-        )
-      },
     })
     api.audio.setMuted(muted.value)
+    api.audio.setVolume(volume.value)
     document.documentElement.classList.add('scene-on')
     window.dispatchEvent(new Event('scene-ready'))
 

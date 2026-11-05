@@ -1,6 +1,6 @@
 import type { AudioEngine } from './engine'
 
-const HISS_VOLUME = 0.05 / 3
+const HISS_VOLUME = 0.05 / 6
 
 export class AmbientAudio {
   private readonly oscillators: OscillatorNode[] = []

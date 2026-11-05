@@ -23,10 +23,9 @@ export interface SoundSink {
 export class AudioEngine implements SoundSink {
   private audioContext?: AudioContext
   private master?: GainNode
-  private analyser?: AnalyserNode
-  private levelData?: Uint8Array<ArrayBuffer>
   private noiseBuffer?: AudioBuffer
   private muted = false
+  private volume = 1
 
   get context(): AudioContext | undefined {
     return this.audioContext
@@ -55,12 +54,8 @@ export class AudioEngine implements SoundSink {
 
       const context = new AudioContextConstructor()
       const master = context.createGain()
-      master.gain.value = this.muted ? 0 : 0.8
-      const analyser = context.createAnalyser()
-      analyser.fftSize = 256
-      analyser.smoothingTimeConstant = 0.8
-      master.connect(analyser)
-      analyser.connect(context.destination)
+      master.gain.value = this.muted ? 0 : 0.8 * this.volume
+      master.connect(context.destination)
 
       const buffer = context.createBuffer(1, context.sampleRate * 2, context.sampleRate)
       const data = buffer.getChannelData(0)
@@ -70,8 +65,6 @@ export class AudioEngine implements SoundSink {
 
       this.audioContext = context
       this.master = master
-      this.analyser = analyser
-      this.levelData = new Uint8Array(analyser.fftSize)
       this.noiseBuffer = buffer
     }
 
@@ -80,28 +73,23 @@ export class AudioEngine implements SoundSink {
     }
   }
 
-  getLevel(): number {
-    if (!this.analyser || !this.levelData || this.muted) return 0
-
-    this.analyser.getByteTimeDomainData(this.levelData)
-    let sum = 0
-    for (const value of this.levelData) {
-      const normalized = (value - 128) / 128
-      sum += normalized * normalized
-    }
-    const rms = Math.sqrt(sum / this.levelData.length)
-    return Math.min(1, rms * 8)
-  }
-
   setMuted(muted: boolean): void {
     this.muted = muted
-    if (this.master && this.audioContext) {
-      this.master.gain.setTargetAtTime(
-        muted ? 0 : 0.8,
-        this.audioContext.currentTime,
-        0.02,
-      )
-    }
+    this.applyGain()
+  }
+
+  setVolume(volume: number): void {
+    this.volume = Math.max(0, Math.min(1, volume))
+    this.applyGain()
+  }
+
+  private applyGain(): void {
+    if (!this.master || !this.audioContext) return
+    this.master.gain.setTargetAtTime(
+      this.muted ? 0 : 0.8 * this.volume,
+      this.audioContext.currentTime,
+      0.02,
+    )
   }
 
   blip(
@@ -159,8 +147,6 @@ export class AudioEngine implements SoundSink {
     void this.audioContext?.close()
     this.audioContext = undefined
     this.master = undefined
-    this.analyser = undefined
-    this.levelData = undefined
     this.noiseBuffer = undefined
   }
 }

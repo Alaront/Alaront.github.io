@@ -63,6 +63,7 @@ export interface SceneContext {
 export interface SceneAudioApi {
   unlock: () => Promise<void>
   setMuted: (muted: boolean) => void
+  setVolume: (volume: number) => void
   playUiClick: () => void
 }
 
