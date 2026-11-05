@@ -10,6 +10,10 @@ import { disposeObject } from './core/dispose'
 import { startLoop } from './core/loop'
 import { createRenderer } from './core/renderer'
 import { createRoom } from './models/room'
+import { AmbientAudio } from './audio/ambient'
+import { AudioEngine } from './audio/engine'
+import { createRecipes } from './audio/recipes'
+import { createPropActions, findPropObject } from './interactions/propActions'
 import { ledColor, onArrive, tick, toggle } from './screens/state'
 
 export const SCENE_PALETTE = {
@@ -49,6 +53,11 @@ export function createScene({
     phosphor: '#6bff9e',
   }
 
+  const audioEngine = new AudioEngine()
+  const recipes = createRecipes(audioEngine)
+  const ambient = new AmbientAudio(audioEngine)
+  const propActions = createPropActions(context, recipes)
+
   scene.add(createRoom(context))
   scene.updateMatrixWorld(true)
 
@@ -83,9 +92,11 @@ export function createScene({
       -((event.clientY / window.innerHeight) * 2 - 1),
     )
     raycaster.setFromCamera(pointer, camera)
-    canvas.style.cursor = raycaster.intersectObjects(context.hits, false).length
-      ? 'pointer'
-      : 'default'
+    const hasPowerButton = raycaster.intersectObjects(context.hits, false).length
+    const hasProp = Boolean(
+      findPropObject(raycaster.intersectObjects(context.props, true)[0]?.object),
+    )
+    canvas.style.cursor = hasPowerButton || hasProp ? 'pointer' : 'default'
   }
 
   const onCanvasClick = (event: MouseEvent) => {
@@ -100,7 +111,18 @@ export function createScene({
     const monitor = hit.object.userData.monitor as
       | SceneContext['monitors'][number]
       | undefined
-    if (monitor) toggle(monitor, performance.now())
+    if (monitor) {
+      toggle(monitor, performance.now())
+      if (monitor.state === 'boot') recipes.monitorOn()
+      else if (monitor.state === 'closing') recipes.monitorOff()
+      else if (monitor.state === 'noise') recipes.uiClick()
+      return
+    }
+
+    const propHit = raycaster.intersectObjects(context.props, true)[0]
+    const prop = findPropObject(propHit?.object)
+    const act = prop?.userData.act as keyof typeof propActions | undefined
+    if (prop && act) propActions[act](prop)
   }
 
   window.addEventListener('resize', updateStops)
@@ -147,7 +169,7 @@ export function createScene({
     if (activeStop >= 0) {
       for (const key of STOP_SCREENS[activeStop]!) {
         const monitor = context.monitorByKey[key]
-        if (monitor) onArrive(monitor, time)
+        if (monitor && onArrive(monitor, time)) recipes.monitorOn()
       }
     }
 
@@ -220,6 +242,14 @@ export function createScene({
       light.intensity += (0.15 + 0.12 * onCount - light.intensity) * 0.1
     })
 
+    const noiseDistance = Math.min(
+      99,
+      ...context.monitors
+        .filter((monitor) => monitor.kind === 'noise')
+        .map((monitor) => monitor.group.position.distanceTo(camera.position)),
+    )
+    ambient.update(noiseDistance)
+
     context.animators.forEach((animate) => animate(time))
     context.effects = context.effects.filter((effect) => effect(time) !== false)
     renderer.render(scene, camera)
@@ -230,8 +260,18 @@ export function createScene({
     camera,
     renderer,
     context,
+    audio: {
+      unlock: async () => {
+        await audioEngine.unlock()
+        ambient.start()
+      },
+      setMuted: (muted) => audioEngine.setMuted(muted),
+      playUiClick: recipes.uiClick,
+    },
     dispose: () => {
       stopLoop()
+      ambient.dispose()
+      audioEngine.dispose()
       window.removeEventListener('resize', updateStops)
       window.removeEventListener('pointermove', onPointerMove)
       canvas.removeEventListener('pointermove', onCanvasPointerMove)
