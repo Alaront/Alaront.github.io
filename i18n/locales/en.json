@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "title": "Alexander (Alaront) — Front-end developer {'|'} Vue, React, TypeScript",
+    "description": "Portfolio of Alexander (Alaront), front-end developer with 5 years of experience and 10+ commercial projects: Vue, React, TypeScript, Node.js, Laravel. Explore it as an old server room.",
+    "h1": "Alexander — front-end developer",
+    "jobTitle": "Front-end developer",
+    "personName": "Alexander"
+  },
+  "nav": {
+    "language": "Language",
+    "skip": "Skip to content"
+  },
+  "sections": {
+    "about": "About",
+    "frontend": "Frontend",
+    "backend": "Backend",
+    "projects": "Projects",
+    "projectDetail": "Selected project",
+    "terminal": "Terminal",
+    "contacts": "Contacts"
+  },
+  "about": {
+    "role": "Role",
+    "does": "Does",
+    "experience": "Experience",
+    "stack": "Stack",
+    "likes": "Likes"
+  },
+  "projects": {
+    "commits": "6 commits · work, personal",
+    "branch": "branch",
+    "role": "Role",
+    "demo": "Live demo ↗",
+    "code": "Code ↗",
+    "descriptionTodo": "Description coming soon",
+    "screenshotsTodo": "Screenshots coming soon"
+  },
+  "contacts": {
+    "write": "Write an email",
+    "copy": "Copy email",
+    "copied": "copied",
+    "clickToCopy": "click to copy",
+    "github": "GitHub",
+    "habr": "Habr Career"
+  },
+  "terminal": {
+    "welcome": "Welcome. Type help, or tap a command below.",
+    "hint": "The interactive terminal will be available in the 3D version."
+  },
+  "boot": {
+    "ready": "Press Enter or click to boot"
+  }
+}
