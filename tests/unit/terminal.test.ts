@@ -89,6 +89,7 @@ const allInputs = [
   'sl',
   'docker ps',
   'shutdown now',
+  'dd if=/dev/zero of=/dev/sda',
   'lang',
   'matrix',
   'hello',
@@ -157,6 +158,9 @@ describe('terminal commands', () => {
     expect(runSudoCommand(['su'], ctx).lines[0]).toContain('root')
     expect(runTerminalCommand('shutdown now', ctx).effects).toEqual([
       { type: 'reboot' },
+    ])
+    expect(runTerminalCommand('dd if=/dev/zero of=/dev/sda', ctx).effects).toEqual([
+      { type: 'brick' },
     ])
     expect(runTerminalCommand(':(){ :|:& };:', ctx).effects).toEqual([
       { type: 'freeze' },

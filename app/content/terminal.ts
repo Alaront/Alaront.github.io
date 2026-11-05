@@ -253,6 +253,15 @@ const commands: Record<string, TerminalCommand> = {
         ? textLines(context, 'terminal.dockerPs')
         : [context.t('terminal.dockerHelp')],
   }),
+  dd: (args, context) => {
+    if (args.join(' ').includes('of=/dev/sda')) {
+      return {
+        lines: [context.t('terminal.dd'), context.t('terminal.bricked')],
+        effects: [{ type: 'brick' }],
+      }
+    }
+    return { lines: [context.t('terminal.dd')] }
+  },
   shutdown: (_args, context) => ({
     lines: [context.t('terminal.shutdown')],
     effects: [{ type: 'reboot' }],
