@@ -278,6 +278,25 @@ export function createScene({
       setMuted: (muted) => audioEngine.setMuted(muted),
       setVolume: (volume) => audioEngine.setVolume(volume),
       playUiClick: recipes.uiClick,
+      playUiKey: recipes.uiKey,
+      playDing: recipes.uiDing,
+    },
+    setPhosphor: (color) => {
+      context.phosphor = color
+      document.documentElement.style.setProperty('--ph', color)
+      context.monitors.forEach((monitor) => {
+        monitor.texture.phosphor = color
+        monitor.texture.markDirty()
+      })
+    },
+    glitch: () => {
+      context.monitors.forEach((monitor) => {
+        if (monitor.state === 'on') {
+          monitor.state = 'boot'
+          monitor.t0 = performance.now()
+          monitor.texture.markDirty()
+        }
+      })
     },
     dispose: () => {
       stopLoop()
