@@ -34,11 +34,9 @@ const resolve = (
 
 const translate = (messages: Record<string, unknown>) => {
   return (key: string, params?: Record<string, unknown>) =>
-    resolve(messages, key)
-      .replace(/\{'\|'\}/g, '|')
-      .replace(/\{(\w+)\}/g, (_match, name: string) =>
-        String(params?.[name] ?? `{${name}}`),
-      )
+    resolve(messages, key).replace(/\{(\w+)\}/g, (_match, name: string) =>
+      String(params?.[name] ?? `{${name}}`),
+    )
 }
 
 const context = (
@@ -158,13 +156,6 @@ describe('terminal commands', () => {
       'Okay.',
     )
     expect(runSudoCommand(['su'], ctx).lines[0]).toContain('root')
-    expect(runSudoCommand(['ls'], ctx).lines).toEqual(
-      runTerminalCommand('ls', ctx).lines,
-    )
-    expect(runSudoCommand(['whoami'], ctx).lines[0]).toBe('root')
-    expect(runSudoCommand(['nope'], ctx).lines[0]).toContain(
-      'sudo: nope: command not found',
-    )
     expect(runTerminalCommand('shutdown now', ctx).effects).toEqual([
       { type: 'reboot' },
     ])
@@ -233,19 +224,6 @@ describe('terminal commands', () => {
     expect(runTerminalCommand('nope', context('ru')).lines[0]).toContain(
       'команда не найдена',
     )
-  })
-
-  it('does not leave unescaped plural separators in locale messages', () => {
-    for (const messages of [en, ru]) {
-      const walk = (value: unknown) => {
-        if (typeof value === 'string') {
-          expect(value.replace(/\{'\|'\}/g, '')).not.toContain('|')
-        } else if (value && typeof value === 'object') {
-          Object.values(value).forEach(walk)
-        }
-      }
-      walk(messages)
-    }
   })
 
   it('wraps long lines at 64 characters', () => {

@@ -125,7 +125,6 @@ export function createScene({
         if (bricked) {
           if (monitor.state === 'off' || monitor.state === 'closing') {
             monitor.state = 'noise'
-            monitor.autoPowered = true
             recipes.monitorOn()
           } else {
             monitor.state = 'closing'
@@ -135,7 +134,6 @@ export function createScene({
           monitor.t0 = now
           monitor.pressedAt = now
           monitor.texture.markDirty()
-          monitor.texture.draw(monitor.state, now)
           return
         }
 
@@ -324,19 +322,11 @@ export function createScene({
     brick: () => {
       bricked = true
       frozen = false
-      const now = performance.now()
       context.monitors.forEach((monitor) => {
         monitor.state = 'off'
         monitor.autoPowered = true
         monitor.t0 = 0
-        monitor.pressedAt = -1e9
-        monitor.frameKey = -1
         monitor.texture.markDirty()
-        monitor.texture.draw('off', now)
-      })
-      Object.values(overlays).forEach((overlay) => {
-        overlay?.classList.remove('on')
-        overlay?.style.removeProperty('transform')
       })
     },
     freeze: () => {
