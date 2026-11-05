@@ -73,5 +73,6 @@ export interface SceneApi {
   renderer: THREE.WebGLRenderer
   context: SceneContext
   audio: SceneAudioApi
+  resetView: () => void
   dispose: () => void
 }

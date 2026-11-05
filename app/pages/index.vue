@@ -26,6 +26,11 @@ const bootDone = ref(false)
 const bootPinnedToBottom = ref(true)
 const activeStop = ref(-1)
 const hintVisible = ref(false)
+
+if (import.meta.client && 'scrollRestoration' in history) {
+  history.scrollRestoration = 'manual'
+}
+
 let bootTimer: ReturnType<typeof setInterval> | undefined
 
 const pseudoRandom = (index: number) => {
@@ -96,22 +101,29 @@ const startBootLog = () => {
 const sceneIsOn = () =>
   document.documentElement.classList.contains('scene-on')
 
+const finishBoot = () => {
+  document.documentElement.classList.remove('boot-lock')
+  window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  window.dispatchEvent(new Event('scene-reset-view'))
+  bootVisible.value = false
+}
+
 const dismissBoot = () => {
   if (!sceneReady.value && !sceneIsOn()) {
     bootRequested.value = true
     return
   }
 
-  bootVisible.value = false
+  finishBoot()
 }
 
 const onSceneReady = () => {
   sceneReady.value = true
-  if (bootRequested.value) bootVisible.value = false
+  if (bootRequested.value) finishBoot()
 }
 
 const onSceneFailed = () => {
-  bootVisible.value = false
+  finishBoot()
 }
 
 const isEditableTarget = (target: EventTarget | null) => {
@@ -176,6 +188,7 @@ watch(
 )
 
 onMounted(() => {
+  window.scrollTo(0, 0)
   ensureAudio()
   window.addEventListener('scene-ready', onSceneReady)
   window.addEventListener('scene-failed', onSceneFailed)

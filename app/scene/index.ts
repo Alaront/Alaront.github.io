@@ -263,6 +263,13 @@ export function createScene({
     camera,
     renderer,
     context,
+    resetView: () => {
+      smoothedProgress = 0
+      getCameraPose(0, 0, stops, position, target)
+      camera.position.copy(position)
+      camera.lookAt(target)
+      camera.updateMatrixWorld()
+    },
     audio: {
       unlock: async () => {
         await audioEngine.unlock()

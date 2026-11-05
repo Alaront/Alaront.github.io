@@ -52,6 +52,10 @@ onMounted(async () => {
       removeAudioListeners()
     }
 
+    const onResetView = () => {
+      api?.resetView()
+    }
+
     const onUiClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null
       if (
@@ -65,10 +69,12 @@ onMounted(async () => {
 
     window.addEventListener('pointerdown', unlockAudio)
     window.addEventListener('keydown', unlockAudio)
+    window.addEventListener('scene-reset-view', onResetView)
     document.addEventListener('click', onUiClick)
     removeAudioListeners = () => {
       window.removeEventListener('pointerdown', unlockAudio)
       window.removeEventListener('keydown', unlockAudio)
+      window.removeEventListener('scene-reset-view', onResetView)
       document.removeEventListener('click', onUiClick)
     }
   } catch (error) {
