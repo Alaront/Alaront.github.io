@@ -17,6 +17,11 @@ body {
   color: var(--mint);
 }
 
+html.boot-lock,
+html.boot-lock body {
+  overflow: hidden;
+}
+
 body {
   font-family: 'Ubuntu Mono', monospace;
   font-size: 17px;
@@ -67,20 +72,92 @@ a:hover {
   position: fixed;
   inset: 0;
   z-index: 30;
-  padding: 8vh 6vw;
+  display: flex;
+  flex-direction: column;
+  padding: 5vh 5vw;
   background: #000;
   color: var(--ph);
-  font-size: 17px;
-  line-height: 1.6;
+  font-size: 15px;
+  line-height: 1.45;
 }
 
 #boot pre {
   margin: 0;
   font: inherit;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.boot-body {
+  display: flex;
+  flex: 1 1 auto;
+  gap: clamp(24px, 4vw, 64px);
+  min-height: 0;
+}
+
+.boot-log {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 8px;
+  scrollbar-color: var(--dim) transparent;
+  scrollbar-width: thin;
+}
+
+.boot-line {
+  display: block;
+}
+
+.boot-line.error {
+  color: var(--error);
+}
+
+.boot-line.warning {
+  color: var(--amber);
+}
+
+.boot-time {
+  color: var(--dim);
+}
+
+.boot-stamp {
+  color: var(--mint);
+  opacity: 0.85;
+}
+
+#boot .boot-art {
+  flex: 0 0 auto;
+  align-self: center;
+  color: var(--dim);
+  font-size: clamp(8px, 0.8vw, 11px);
+  line-height: 1.05;
+  white-space: pre;
+  overflow-wrap: normal;
+  text-shadow: 0 0 10px rgba(107, 255, 158, 0.18);
+  user-select: none;
+  pointer-events: none;
+}
+
+.boot-art .art-dim {
+  color: var(--dim);
+}
+
+.boot-art .art-accent {
+  color: var(--amber);
+}
+
+.boot-art .art-bright {
+  color: var(--mint);
+}
+
+.boot-art .art-ph {
+  color: var(--ph);
 }
 
 .boot-ready {
+  flex: 0 0 auto;
   margin: 18px 0 0;
   color: var(--amber);
   animation: blink 1s steps(2) infinite;
@@ -90,6 +167,19 @@ a:hover {
   50% {
     opacity: 0.2;
   }
+}
+
+#c {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+html.scene-on #content {
+  visibility: hidden;
 }
 
 #top {
@@ -243,7 +333,18 @@ a:hover {
   list-style: none;
 }
 
+@media (max-width: 900px) {
+  #boot .boot-art {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
+  #boot {
+    padding: 4vh 4vw;
+    font-size: 13px;
+  }
+
   #content {
     padding: 72px 12px 32px;
   }

@@ -7,15 +7,141 @@ import {
   projects,
 } from '~/content'
 import type { LocalizedString, Project } from '~/content/types'
+import { bootLog } from '~/content/bootLog'
 
 const config = useRuntimeConfig()
 const { locale, t } = useI18n()
 const switchLocalePath = useSwitchLocalePath()
 
 const bootVisible = ref(true)
+const sceneReady = ref(false)
+const bootRequested = ref(false)
+const bootLogEl = ref<HTMLElement | null>(null)
+const visibleBootLines = ref(6)
+const bootDone = ref(false)
+const bootPinnedToBottom = ref(true)
+let bootTimer: ReturnType<typeof setInterval> | undefined
+
+const pseudoRandom = (index: number) => {
+  const value = Math.sin((index + 1) * 12.9898) * 43758.5453
+  return value - Math.floor(value)
+}
+
+const bootEntries = bootLog.map((line, index) => {
+  const match = line.match(/^\[\s*0\.000000\](.*)$/)
+  const level = line.startsWith('[FAILED]')
+    ? 'error'
+    : line.startsWith('[  WARN')
+      ? 'warning'
+      : undefined
+
+  if (!match) {
+    return { stamp: null, text: line, level }
+  }
+
+  const timestamp = 0.137 + index * 0.071 + pseudoRandom(index) * 0.037
+  return {
+    stamp: timestamp.toFixed(6),
+    text: match[1],
+    level,
+  }
+})
+
+const bootLines = computed(() =>
+  bootEntries.slice(0, visibleBootLines.value),
+)
+
+const scrollBootLog = async () => {
+  await nextTick()
+  if (bootLogEl.value && bootPinnedToBottom.value) {
+    bootLogEl.value.scrollTop = bootLogEl.value.scrollHeight
+  }
+}
+
+const onBootLogScroll = () => {
+  if (!bootLogEl.value) return
+
+  bootPinnedToBottom.value =
+    bootLogEl.value.scrollHeight -
+      bootLogEl.value.scrollTop -
+      bootLogEl.value.clientHeight <=
+    24
+}
+
+const startBootLog = () => {
+  if (bootTimer || bootDone.value) return
+
+  bootTimer = setInterval(() => {
+    visibleBootLines.value = Math.min(
+      visibleBootLines.value + 1,
+      bootLog.length,
+    )
+    void scrollBootLog()
+
+    if (visibleBootLines.value >= bootLog.length) {
+      clearInterval(bootTimer)
+      bootTimer = undefined
+      bootDone.value = true
+      void scrollBootLog()
+    }
+  }, 55)
+}
+
+const sceneIsOn = () =>
+  document.documentElement.classList.contains('scene-on')
+
+const dismissBoot = () => {
+  if (!bootDone.value) return
+
+  if (!sceneReady.value && !sceneIsOn()) {
+    bootRequested.value = true
+    return
+  }
+
+  bootVisible.value = false
+}
+
+const onSceneReady = () => {
+  sceneReady.value = true
+  if (bootRequested.value) bootVisible.value = false
+}
+
+const onSceneFailed = () => {
+  bootVisible.value = false
+}
+
+const onKeydown = (event: KeyboardEvent) => {
+  if (!bootVisible.value || !bootDone.value || event.key !== 'Enter') return
+  event.preventDefault()
+  dismissBoot()
+}
+
+watch(
+  bootVisible,
+  (visible) => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('boot-lock', visible)
+    }
+  },
+  { immediate: true },
+)
 
 onMounted(() => {
-  bootVisible.value = false
+  window.addEventListener('scene-ready', onSceneReady)
+  window.addEventListener('scene-failed', onSceneFailed)
+  window.addEventListener('keydown', onKeydown)
+
+  if (sceneIsOn()) onSceneReady()
+  startBootLog()
+  void scrollBootLog()
+})
+
+onBeforeUnmount(() => {
+  if (bootTimer) clearInterval(bootTimer)
+  window.removeEventListener('scene-ready', onSceneReady)
+  window.removeEventListener('scene-failed', onSceneFailed)
+  window.removeEventListener('keydown', onKeydown)
+  document.documentElement.classList.remove('boot-lock')
 })
 
 const currentLocale = computed<'en' | 'ru'>(() =>
@@ -124,12 +250,30 @@ useSchemaOrg([
 
 <template>
   <div>
-    <div v-if="bootVisible" id="boot" role="status">
-      <pre>ALARONT BIOS v1.0
-> checking memory... OK
-> mounting /dev/portfolio... OK
-> loading assets... [####################] 100%</pre>
-      <p class="boot-ready">{{ t('boot.ready') }}</p>
+    <SceneRoot />
+
+    <div
+      v-if="bootVisible"
+      id="boot"
+      role="button"
+      tabindex="0"
+      @keydown.enter.prevent="dismissBoot"
+    >
+      <div class="boot-body">
+        <div
+          ref="bootLogEl"
+          class="boot-log"
+          tabindex="0"
+          aria-hidden="true"
+          @scroll="onBootLogScroll"
+        >
+          <pre><span v-for="(line, index) in bootLines" :key="index" class="boot-line" :class="line.level"><span v-if="line.stamp" class="boot-time">[    <span class="boot-stamp">{{ line.stamp }}</span>]</span>{{ line.text }}</span></pre>
+        </div>
+        <BootArt />
+      </div>
+      <p v-if="bootDone" class="boot-ready" aria-live="polite">
+        {{ t('boot.ready') }}
+      </p>
     </div>
 
     <a class="skip-link" href="#content">{{ t('nav.skip') }}</a>

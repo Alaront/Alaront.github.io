@@ -1,0 +1,68 @@
+import type * as THREE from 'three'
+import type { ScreenTexture } from './screens/texture'
+
+export type ScreenKey = 'ab' | 'fe' | 'be' | 'pl' | 'pd' | 'tm' | 'ct'
+export type MonitorState = 'off' | 'boot' | 'on' | 'noise' | 'closing'
+export type MonitorKind = 'content' | 'noise' | 'off'
+export type PropAct =
+  | 'tower'
+  | 'chair'
+  | 'kbd'
+  | 'mouse'
+  | 'mug'
+  | 'lamp'
+  | 'tapes'
+  | 'ext'
+  | 'clock'
+  | 'sign'
+
+export interface Monitor {
+  kind: MonitorKind
+  key?: ScreenKey
+  state: MonitorState
+  group: THREE.Group
+  glass: THREE.Mesh
+  led: THREE.Mesh
+  button: THREE.Mesh
+  hit: THREE.Mesh
+  texture: ScreenTexture
+  t0: number
+  pressedAt: number
+  autoPowered: boolean
+}
+
+export interface Stop {
+  screens: ScreenKey[]
+  index: number
+}
+
+export interface ScenePalette {
+  plastic: number
+  dark: number
+  black: number
+  phosphor: number
+  amber: number
+  amberDim: number
+}
+
+export interface SceneContext {
+  scene: THREE.Scene
+  camera: THREE.PerspectiveCamera
+  palette: ScenePalette
+  monitors: Monitor[]
+  monitorByKey: Partial<Record<ScreenKey, Monitor>>
+  hits: THREE.Object3D[]
+  props: THREE.Object3D[]
+  animators: Array<(time: number) => void>
+  effects: Array<(time: number) => boolean | undefined>
+  greenLights: THREE.PointLight[]
+  phosphor: string
+}
+
+export interface SceneApi {
+  scene: THREE.Scene
+  camera: THREE.PerspectiveCamera
+  renderer: THREE.WebGLRenderer
+  context: SceneContext
+  dispose: () => void
+}

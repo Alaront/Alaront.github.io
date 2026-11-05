@@ -72,6 +72,16 @@ export default defineNuxtConfig({
   typescript: {
     strict: true,
   },
+  hooks: {
+    'pages:extend'(pages) {
+      if (process.env.NODE_ENV === 'production') {
+        const devPage = pages.findIndex((page) =>
+          page.path.startsWith('/__dev'),
+        )
+        if (devPage !== -1) pages.splice(devPage, 1)
+      }
+    },
+  },
   nitro: {
     prerender: {
       routes: ['/', '/ru', '/sitemap.xml'],
