@@ -328,8 +328,6 @@ export function createScene({
         monitor.t0 = 0
         monitor.texture.markDirty()
       })
-      resetCamera()
-      window.scrollTo(0, 0)
     },
     freeze: () => {
       frozen = true
