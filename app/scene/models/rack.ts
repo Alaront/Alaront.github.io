@@ -73,10 +73,13 @@ export function createRack(context: SceneContext): THREE.Group {
   unit(2, (centerY) => {
     ;[-0.25, 0.25].forEach((x) => {
       const reel = cylinder(group, 0.14, 0.14, 0.02, K, x, centerY, frontZ, 'z')
+      reel.userData.dynamic = true
       box(reel, 0.22, 0.02, 0.02, AMD, 0, 0.02, 0)
-      context.animators.push((time) => {
-        reel.rotation.y = time * 0.003
-      })
+      if (!context.reducedMotion) {
+        context.animators.push((time) => {
+          reel.rotation.y = time * 0.003
+        })
+      }
     })
     box(group, 0.3, 0.012, 0.012, D, 0, centerY - 0.09, frontZ)
   })

@@ -7,6 +7,13 @@ const { muted, volume, ensure: ensureAudio } = useAudioSettings()
 let api: SceneApi | undefined
 let disposed = false
 let removeAudioListeners = () => undefined
+const onContextLost = (event: Event) => {
+  event.preventDefault()
+  api?.dispose()
+  api = undefined
+  document.documentElement.classList.remove('scene-on')
+  window.dispatchEvent(new Event('scene-failed'))
+}
 
 watch(muted, (value) => {
   api?.audio.setMuted(value)
@@ -18,10 +25,14 @@ watch(volume, (value) => {
 
 onMounted(async () => {
   ensureAudio()
+  await new Promise<void>((resolve) =>
+    requestAnimationFrame(() => setTimeout(resolve, 120)),
+  )
   const { createScene } = await import('~/scene')
   if (disposed || !canvas.value) return
 
   const overlays: Partial<Record<ScreenKey, HTMLElement>> = {}
+  canvas.value.addEventListener('webglcontextlost', onContextLost)
   document
     .querySelectorAll<HTMLElement>('.screen[data-screen]')
     .forEach((element) => {
@@ -44,6 +55,7 @@ onMounted(async () => {
     })
     api.audio.setMuted(muted.value)
     api.audio.setVolume(volume.value)
+    performance.mark('scene-ready')
     document.documentElement.classList.add('scene-on')
     window.dispatchEvent(new Event('scene-ready'))
 
@@ -138,6 +150,7 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   disposed = true
   removeAudioListeners()
+  canvas.value?.removeEventListener('webglcontextlost', onContextLost)
   api?.dispose()
   document.documentElement.classList.remove('scene-on')
 })

@@ -132,14 +132,20 @@ export function createRoom(context: SceneContext): THREE.Group {
       z,
     )
     lightTube.material = new THREE.MeshBasicMaterial({ color: 0xd9f7e6 })
+    if (index === 1) lightTube.userData.dynamic = true
     const light = new THREE.PointLight(0xcfe9dc, 0.55, 8)
     light.position.set(0, height - 0.4, z)
-    group.add(light)
+    if (context.quality !== 'low' || index === 1) group.add(light)
     if (index === 1) flicker = { tube: lightTube, light, next: 0 }
   })
 
   context.animators.push((time) => {
     if (!flicker) return
+    if (context.reducedMotion) {
+      ;(flicker.tube.material as THREE.MeshBasicMaterial).color.setHex(0xd9f7e6)
+      flicker.light.intensity = 0.55
+      return
+    }
     if (Math.random() < 0.02) flicker.next = time + 80 + Math.random() * 160
     const on = time > flicker.next
     ;(flicker.tube.material as THREE.MeshBasicMaterial).color.setHex(

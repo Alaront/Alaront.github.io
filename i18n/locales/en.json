@@ -129,6 +129,9 @@
   "monitor": {
     "offHint": "This monitor is off. Press the power button on its bezel."
   },
+  "scene": {
+    "unavailable": "3D unavailable. Showing the text version. Reload the page if the context was lost."
+  },
   "scroll": "scroll ↓",
   "volume": "Volume"
 }

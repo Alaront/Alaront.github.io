@@ -212,12 +212,14 @@ export function createClock(context: SceneContext): THREE.Group {
   group.add(secondHand)
   group.userData = { act: 'clock' satisfies PropAct, boost: 0 }
 
-  context.animators.push((time) => {
-    const boost = (group.userData.boost as number) || 0
-    secondHand.rotation.z = -(
-      time < boost ? time * 0.012 : Math.floor(time / 1000) * (Math.PI / 30)
-    )
-  })
+  if (!context.reducedMotion) {
+    context.animators.push((time) => {
+      const boost = (group.userData.boost as number) || 0
+      secondHand.rotation.z = -(
+        time < boost ? time * 0.012 : Math.floor(time / 1000) * (Math.PI / 30)
+      )
+    })
+  }
 
   return group
 }
