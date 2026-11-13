@@ -17,5 +17,5 @@ export const modelParity: Record<string, ModelParity> = {
   'fire-extinguisher': { meshes: 4, triangles: 340, size: [0.27, 0.55, 0.21] },
   'wall-clock': { meshes: 5, triangles: 356, size: [0.65, 0.65, 0.07] },
   'warning-sign': { meshes: 1, triangles: 2, size: [1.8, 0.56, 0] },
-  'server-room': { meshes: 1621, triangles: 46396, size: [9.4, 3.9, 9.54] },
+  'server-room': { meshes: 1620, triangles: 46384, size: [9.4, 3.9, 9.54] },
 }

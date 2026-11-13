@@ -162,7 +162,6 @@ export function createRoom(context: SceneContext): THREE.Group {
       -2.2,
     )
   })
-  box(group, 0.8, 0.5, 9, 0x3a4640, 2.4, height - 0.5, -2.2)
 
   box(group, 8.4, 0.08, 2.4, B, 0, 0.78, -5.5)
   box(group, 8.2, 0.55, 0.05, K, 0, 0.465, -6.6)
