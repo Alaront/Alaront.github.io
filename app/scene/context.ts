@@ -58,6 +58,8 @@ export interface SceneContext {
   effects: Array<(time: number) => boolean | undefined>
   greenLights: THREE.PointLight[]
   phosphor: string
+  quality?: 'high' | 'low'
+  reducedMotion?: boolean
 }
 
 export interface SceneAudioApi {

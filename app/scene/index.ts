@@ -10,7 +10,7 @@ import { overlayMatrix } from './camera/overlayTransform'
 import { disposeObject } from './core/dispose'
 import { startLoop } from './core/loop'
 import { batchStaticGeometry } from './core/batchStatic'
-import { createRenderer } from './core/renderer'
+import { createRenderer, detectQuality } from './core/renderer'
 import { createRoom } from './models/room'
 import { AmbientAudio } from './audio/ambient'
 import { AudioEngine } from './audio/engine'
@@ -40,7 +40,12 @@ export function createScene({
   onActiveStopChange,
   onHintChange,
 }: CreateSceneOptions): SceneApi {
-  const { renderer, scene, camera, resize } = createRenderer(canvas)
+  let quality = detectQuality()
+  const reducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
+  const { renderer, scene, camera, resize } = createRenderer(canvas, quality)
+  document.documentElement.dataset.quality = quality
   const context: SceneContext = {
     scene,
     camera,
@@ -53,6 +58,8 @@ export function createScene({
     effects: [],
     greenLights: [],
     phosphor: '#6bff9e',
+    quality,
+    reducedMotion,
   }
 
   const audioEngine = new AudioEngine()
@@ -75,6 +82,13 @@ export function createScene({
   let lastHint = false
   let frozen = false
   let bricked = false
+  let parallaxEnabled = quality === 'high' && !reducedMotion
+  let noiseInterval = quality === 'low' ? 100 : 50
+  let performanceStart = 0
+  let performanceFrames = 0
+  let performanceTotal = 0
+  let performanceSampled = false
+  let lastFrameTime = 0
 
   const position = new THREE.Vector3()
   const target = new THREE.Vector3()
@@ -87,7 +101,7 @@ export function createScene({
   }
 
   const onPointerMove = (event: PointerEvent) => {
-    if (event.pointerType !== 'mouse') return
+    if (!parallaxEnabled || event.pointerType !== 'mouse') return
     pointerX = (event.clientX / window.innerWidth) * 2 - 1
     pointerY = -((event.clientY / window.innerHeight) * 2 - 1)
   }
@@ -193,9 +207,44 @@ export function createScene({
       maxScroll > 0
         ? Math.min(1, Math.max(0, window.scrollY / maxScroll))
         : 0
-    smoothedProgress += (progress - smoothedProgress) * 0.07
-    smoothPointerX += (pointerX - smoothPointerX) * 0.05
-    smoothPointerY += (pointerY - smoothPointerY) * 0.05
+    if (lastFrameTime === 0) lastFrameTime = time
+    const frameTime = time - lastFrameTime
+    lastFrameTime = time
+
+    if (quality === 'high' && !reducedMotion && !performanceSampled) {
+      if (performanceStart === 0) performanceStart = time
+      if (time - performanceStart < 3000) {
+        performanceFrames++
+        performanceTotal += frameTime
+      } else {
+        const average = performanceTotal / Math.max(1, performanceFrames)
+        if (average > 24) {
+          quality = 'low'
+          context.quality = 'low'
+          parallaxEnabled = false
+          noiseInterval = 100
+          renderer.setPixelRatio(
+            Math.min(window.devicePixelRatio || 1, 1.25),
+          )
+          document.documentElement.dataset.quality = 'low'
+        }
+        performanceSampled = true
+      }
+    }
+
+    if (reducedMotion) {
+      smoothedProgress = progress
+    } else {
+      smoothedProgress += (progress - smoothedProgress) * 0.07
+    }
+
+    if (parallaxEnabled) {
+      smoothPointerX += (pointerX - smoothPointerX) * 0.05
+      smoothPointerY += (pointerY - smoothPointerY) * 0.05
+    } else {
+      smoothPointerX = 0
+      smoothPointerY = 0
+    }
 
     getCameraPose(progress, smoothedProgress, stops, position, target)
     const activeStop = getActiveStop(progress)
@@ -217,7 +266,7 @@ export function createScene({
 
       const frameKey =
         monitor.state === 'noise'
-          ? Math.floor(time / 50)
+          ? Math.floor(time / noiseInterval)
           : monitor.state === 'boot' || monitor.state === 'closing'
             ? Math.floor(time / 16)
             : 0

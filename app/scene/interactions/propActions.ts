@@ -31,6 +31,10 @@ export function createPropActions(
     recipes.tower()
     const led = object.userData.led as THREE.Mesh | undefined
     if (!led) return
+    if (context.reducedMotion) {
+      ;(led.material as THREE.MeshBasicMaterial).color.setHex(phosphor)
+      return
+    }
     const material = led.material as THREE.MeshBasicMaterial
     const start = performance.now()
 
@@ -46,6 +50,7 @@ export function createPropActions(
 
   const chair: PropAction = (object) => {
     recipes.chair()
+    if (context.reducedMotion) return
     const start = performance.now()
     const initial = object.rotation.y
 
@@ -60,7 +65,7 @@ export function createPropActions(
   const kbd: PropAction = (object) => {
     recipes.kbd()
     const keys = object.userData.keys as THREE.InstancedMesh | undefined
-    if (!keys) return
+    if (!keys || context.reducedMotion) return
 
     const matrix = new THREE.Matrix4()
     const presses: Array<[number, number]> = []
@@ -87,6 +92,7 @@ export function createPropActions(
 
   const mouse: PropAction = (object) => {
     recipes.mouse()
+    if (context.reducedMotion) return
     const start = performance.now()
 
     context.effects.push((time) => {
@@ -99,6 +105,7 @@ export function createPropActions(
 
   const mug: PropAction = (object) => {
     recipes.mug()
+    if (context.reducedMotion) return
     const start = performance.now()
 
     context.effects.push((time) => {
@@ -125,6 +132,7 @@ export function createPropActions(
 
   const tapes: PropAction = (object) => {
     recipes.tapes()
+    if (context.reducedMotion) return
     const start = performance.now()
     object.children.forEach((child) => {
       if (child.userData.x0 === undefined) child.userData.x0 = child.position.x
@@ -143,6 +151,7 @@ export function createPropActions(
 
   const ext: PropAction = (object) => {
     recipes.ext()
+    if (context.reducedMotion) return
     const particles: THREE.Mesh[] = []
     for (let index = 0; index < 10; index++) {
       const particle = new THREE.Mesh(
@@ -189,11 +198,12 @@ export function createPropActions(
 
   const clock: PropAction = (object) => {
     recipes.clock()
-    object.userData.boost = performance.now() + 1500
+    if (!context.reducedMotion) object.userData.boost = performance.now() + 1500
   }
 
   const sign: PropAction = (object) => {
     recipes.sign()
+    if (context.reducedMotion) return
     const material = (object as THREE.Mesh).material as THREE.MeshBasicMaterial
     const start = performance.now()
 
