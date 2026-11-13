@@ -9,6 +9,8 @@ let disposed = false
 let removeAudioListeners = () => undefined
 const onContextLost = (event: Event) => {
   event.preventDefault()
+  api?.dispose()
+  api = undefined
   document.documentElement.classList.remove('scene-on')
   window.dispatchEvent(new Event('scene-failed'))
 }
@@ -23,6 +25,9 @@ watch(volume, (value) => {
 
 onMounted(async () => {
   ensureAudio()
+  await new Promise<void>((resolve) =>
+    requestAnimationFrame(() => setTimeout(resolve, 120)),
+  )
   const { createScene } = await import('~/scene')
   if (disposed || !canvas.value) return
 
@@ -50,6 +55,7 @@ onMounted(async () => {
     })
     api.audio.setMuted(muted.value)
     api.audio.setVolume(volume.value)
+    performance.mark('scene-ready')
     document.documentElement.classList.add('scene-on')
     window.dispatchEvent(new Event('scene-ready'))
 
