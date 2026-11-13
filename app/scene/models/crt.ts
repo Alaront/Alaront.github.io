@@ -75,6 +75,7 @@ export function createCrt(
     }),
   )
   reflection.position.set(0, screenY, 0.003)
+  reflection.userData.batchTransparent = true
   group.add(reflection)
 
   const backGeometry = new THREE.BoxGeometry(
@@ -112,6 +113,7 @@ export function createCrt(
   cylinder(group, 0.62, 0.7, 0.06, K, 0, -0.95, -0.4, null, 8)
 
   const button = cylinder(group, 0.07, 0.07, 0.05, 0x3a4a43, 0.72, -0.64, 0.16, 'z')
+  button.userData.dynamic = true
   const hit = new THREE.Mesh(
     new THREE.SphereGeometry(0.2, 8, 8),
     new THREE.MeshBasicMaterial({
@@ -121,11 +123,13 @@ export function createCrt(
     }),
   )
   hit.position.set(0.72, -0.64, 0.2)
+  hit.visible = false
   group.add(hit)
   context.hits.push(hit)
 
   const state = kind === 'noise' ? 'noise' : 'off'
   const ledMesh = led(group, LED_COLORS[state], 0.57, -0.64, 0.17, 0.05)
+  ledMesh.userData.dynamic = true
 
   cylinder(group, 0.05, 0.05, 0.04, D, 0.3, -0.66, 0.16, 'z')
   cylinder(group, 0.05, 0.05, 0.04, D, 0.42, -0.66, 0.16, 'z')

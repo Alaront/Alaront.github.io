@@ -132,6 +132,7 @@ export function createRoom(context: SceneContext): THREE.Group {
       z,
     )
     lightTube.material = new THREE.MeshBasicMaterial({ color: 0xd9f7e6 })
+    if (index === 1) lightTube.userData.dynamic = true
     const light = new THREE.PointLight(0xcfe9dc, 0.55, 8)
     light.position.set(0, height - 0.4, z)
     group.add(light)

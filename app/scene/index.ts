@@ -9,6 +9,7 @@ import {
 import { overlayMatrix } from './camera/overlayTransform'
 import { disposeObject } from './core/dispose'
 import { startLoop } from './core/loop'
+import { batchStaticGeometry } from './core/batchStatic'
 import { createRenderer } from './core/renderer'
 import { createRoom } from './models/room'
 import { AmbientAudio } from './audio/ambient'
@@ -61,6 +62,7 @@ export function createScene({
 
   scene.add(createRoom(context))
   scene.updateMatrixWorld(true)
+  batchStaticGeometry(scene)
 
 
   let stops = computeStops(context, camera.aspect)
