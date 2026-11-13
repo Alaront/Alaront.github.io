@@ -85,6 +85,18 @@ export function computeStops(
   )
 }
 
+export function getActiveStop(progress: number): number {
+  for (let index = 0; index < STOP_FRACTIONS.length; index++) {
+    if (
+      Math.abs(progress - STOP_FRACTIONS[index]!) <=
+      STOP_PLATFORM + Number.EPSILON
+    ) {
+      return index
+    }
+  }
+  return -1
+}
+
 export function getCameraPose(
   progress: number,
   smoothed: number,

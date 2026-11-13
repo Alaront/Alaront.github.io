@@ -509,7 +509,6 @@ html.scene-on .screen {
   visibility: hidden;
   pointer-events: none;
   transform-origin: 0 0;
-  transition: opacity 0.35s;
 }
 
 html.scene-on .screen.on {
