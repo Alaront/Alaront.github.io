@@ -3,6 +3,7 @@ import type { SceneApi, SceneContext, ScreenKey } from './context'
 import {
   STOP_SCREENS,
   computeStops,
+  getActiveStop,
   getCameraPose,
 } from './camera/stops'
 import { overlayMatrix } from './camera/overlayTransform'
@@ -194,13 +195,8 @@ export function createScene({
     smoothPointerX += (pointerX - smoothPointerX) * 0.05
     smoothPointerY += (pointerY - smoothPointerY) * 0.05
 
-    const activeStop = getCameraPose(
-      progress,
-      smoothedProgress,
-      stops,
-      position,
-      target,
-    )
+    getCameraPose(progress, smoothedProgress, stops, position, target)
+    const activeStop = getActiveStop(progress)
     position.x += smoothPointerX * 0.12
     position.y += smoothPointerY * 0.06
     camera.position.copy(position)

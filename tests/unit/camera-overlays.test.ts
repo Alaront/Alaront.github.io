@@ -2,8 +2,11 @@ import * as THREE from 'three'
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { SceneContext } from '../../app/scene/context'
 import {
+  STOP_FRACTIONS,
+  STOP_PLATFORM,
   STOP_SCREENS,
   computeStops,
+  getActiveStop,
   type CameraStop,
 } from '../../app/scene/camera/stops'
 import {
@@ -74,6 +77,19 @@ const raycastMonitor = (context: SceneContext, key: string) => {
   return raycaster.intersectObjects(context.hits, false)[0]?.object.userData
     .monitor
 }
+
+describe('active stop selection', () => {
+  it('keeps a stop active inside its platform and clears it in between', () => {
+    STOP_FRACTIONS.forEach((fraction, index) => {
+      expect(getActiveStop(fraction)).toBe(index)
+      expect(getActiveStop(fraction - STOP_PLATFORM)).toBe(index)
+      expect(getActiveStop(fraction + STOP_PLATFORM)).toBe(index)
+      expect(getActiveStop(fraction - STOP_PLATFORM - 0.001)).toBe(-1)
+      expect(getActiveStop(fraction + STOP_PLATFORM + 0.001)).toBe(-1)
+    })
+    expect(getActiveStop(0.5)).toBe(-1)
+  })
+})
 
 describe('camera stops and overlays', () => {
   let context: SceneContext
