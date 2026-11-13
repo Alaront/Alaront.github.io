@@ -299,6 +299,15 @@
   border: 1px dashed var(--dim);
 }
 
+.project-shot {
+  display: block;
+  width: 100%;
+  height: 140px;
+  margin: 12px 0;
+  object-fit: cover;
+  border: 1px solid var(--dim);
+}
+
 .tags {
   display: flex;
   flex-wrap: wrap;

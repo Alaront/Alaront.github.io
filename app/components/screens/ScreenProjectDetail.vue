@@ -33,7 +33,14 @@ const resolveHref = (href: string) =>
     </p>
     <p class="project-description">{{ description(selected) }}</p>
 
-    <div class="screenshot-frame" aria-hidden="true">
+    <img
+      v-if="selected.images[0]"
+      class="project-shot"
+      :src="resolveHref(selected.images[0])"
+      :alt="selected.name"
+      loading="lazy"
+    >
+    <div v-else class="screenshot-frame" aria-hidden="true">
       <span class="dim">{{ t('projects.screenshot', { n: 1 }) }}</span>
     </div>
 

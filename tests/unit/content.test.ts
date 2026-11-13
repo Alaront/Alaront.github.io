@@ -75,11 +75,11 @@ describe('content', () => {
     ])
   })
 
-  it('uses OWNER-TODO only for pending project descriptions and images', () => {
+  it('has launch-ready project descriptions and images', () => {
     for (const project of projects) {
-      expect(project.description.en).toBe('OWNER-TODO')
-      expect(project.description.ru).toBe('OWNER-TODO')
-      expect(project.images).toEqual([])
+      expect(project.description.en).not.toBe('OWNER-TODO')
+      expect(project.description.ru).not.toBe('OWNER-TODO')
+      expect(project.images.length).toBeGreaterThan(0)
       expect(project.name.length).toBeGreaterThan(0)
       expect(project.stack.length).toBeGreaterThan(0)
       expect(project.demo || project.code).toBeTruthy()
