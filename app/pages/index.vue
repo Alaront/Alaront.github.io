@@ -19,6 +19,7 @@ const {
 
 const bootVisible = ref(true)
 const sceneReady = ref(false)
+const sceneFailed = ref(false)
 const bootRequested = ref(false)
 const bootLogEl = ref<HTMLElement | null>(null)
 const visibleBootLines = ref(6)
@@ -123,6 +124,8 @@ const onSceneReady = () => {
 }
 
 const onSceneFailed = () => {
+  sceneFailed.value = true
+  document.documentElement.classList.remove('scene-on')
   finishBoot()
 }
 
@@ -176,6 +179,12 @@ const onActiveStopEvent = (event: Event) => {
 const onHintEvent = (event: Event) => {
   hintVisible.value = Boolean((event as CustomEvent<boolean>).detail)
 }
+
+const stopKeys = ['about', 'frontend', 'backend', 'projects', 'terminal', 'contacts'] as const
+const activeSectionLabel = computed(() => {
+  const key = stopKeys[activeStop.value]
+  return key ? t(`sections.${key}`) : t('nav.overview')
+})
 
 watch(
   bootVisible,
@@ -263,6 +272,7 @@ useHead({
     { rel: 'icon', type: 'image/svg+xml', href: publicPath('favicon.svg') },
   ],
   meta: [
+    { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
     { name: 'theme-color', content: '#0c1311' },
     { name: 'color-scheme', content: 'dark' },
     ...(config.public.env === 'staging'
@@ -334,6 +344,10 @@ useSchemaOrg([
     </div>
 
     <a class="skip-link" href="#content">{{ t('nav.skip') }}</a>
+    <p v-if="sceneFailed" class="scene-status" role="status">
+      {{ t('scene.unavailable') }}
+    </p>
+    <p class="sr-only" aria-live="polite">{{ activeSectionLabel }}</p>
 
     <header id="top">
       <nav :aria-label="t('nav.language')">
