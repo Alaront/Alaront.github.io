@@ -10,7 +10,7 @@ Portfolio 3D for https://alaront.github.io. Nuxt 4 static site (SSG) deployed to
 - `npm run lint` — ESLint.
 - `npm run typecheck` — Nuxt typecheck (`vue-tsc`).
 - `npm run test` — Vitest. Single file: `npx vitest run tests/unit/foo.test.ts`.
-- `npm run generate` — static output in `.output/public` (not `dist`).
+- `npm run generate` — static output in `.output/public` (not `dist`); also strips script-prefetch hints for the lazy scene chunk.
 - `npm run preview` — preview the generated site.
 - `npm run check:seo` — currently a placeholder; implemented in stage 02.
 - Verification order: `lint` → `typecheck` → `test` → `generate` → `check:seo`.
@@ -49,5 +49,6 @@ CI/CD and deployment are intentionally deferred to the final stage of developmen
 - Model parity fixtures live in `tests/fixtures/model-parity.ts`; sound golden-test data lives in `tests/fixtures/sounds.json`. Tests build models in Node without WebGL and compare exact audio recipe events.
 - `public/` is served at the site root. It contains `.nojekyll`, the old favicon, and the preserved legacy demo at `public/pages/portfolio/valorant/production/`.
 - Production base URL is `/`; the base URL for a future staging deploy is reserved via `NUXT_APP_BASE_URL`.
+- Scene quality: static geometry is batched; `high|low` quality and `prefers-reduced-motion` are handled in `app/scene/core/renderer.ts` and `app/scene/index.ts`; WebGL fallback is `scene-failed`.
 - Pinned stack: Nuxt 4.6.2, `three` 0.128.0 (never update), `@fontsource/ubuntu-mono` (self-hosted, no external CDNs).
 - `doc/DECISIONS.md` records deliberate deviations; `doc/QUESTIONS.md` is for unresolved questions.
