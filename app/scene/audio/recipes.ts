@@ -18,6 +18,43 @@ export function createRecipes(
       sink.blip('square', 160, 50, 0.08, 0.14)
       sink.blip('sine', 900, 50, 0.35, 0.07)
     },
+    knock: (n: number) => {
+      const ratio = 0.92 + random() * 0.16
+      sink.blip('sine', 170 * ratio, 70 * ratio, 0.11, 0.22)
+      sink.blip('sine', 430 * ratio, 380 * ratio, 0.05, 0.06)
+      sink.noiseBurst(0.05, 0.18, 900, 0.7, 'lowpass')
+      if (n >= 3) {
+        sink.blip('sine', 110, 45, 0.2, 0.25, 0.02)
+        sink.noiseBurst(0.08, 0.1, 2500, 1, 'highpass', 0.03)
+      }
+    },
+    retroHdd: () => {
+      ;[0, 0.18, 0.31, 0.55, 0.7].forEach((delay) => {
+        sink.blip('square', 110 + random() * 50, 60, 0.02, 0.05, delay)
+      })
+    },
+    retroChime: () => {
+      const arpeggio: Array<[number, number]> = [
+        [587.33, 0],
+        [440, 0.16],
+        [739.99, 0.32],
+        [880, 0.48],
+      ]
+      arpeggio.forEach(([frequency, delay]) => {
+        sink.blip('sine', frequency, frequency, 0.5, 0.07, delay)
+        sink.blip(
+          'triangle',
+          frequency * 2,
+          frequency * 2,
+          0.3,
+          0.015,
+          delay,
+        )
+      })
+      ;[293.66, 369.99, 440, 587.33].forEach((frequency) => {
+        sink.blip('sine', frequency, frequency, 1.3, 0.05, 0.7)
+      })
+    },
     tower: () => {
       sink.blip('square', 1000, 1000, 0.14, 0.08)
       sink.noiseBurst(1.2, 0.05, 300, 0.7, 'lowpass', 0.2)

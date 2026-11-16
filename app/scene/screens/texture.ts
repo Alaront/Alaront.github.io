@@ -4,7 +4,9 @@ import type {
   MonitorState,
   ScreenKey,
 } from '../context'
+import { BOOT_DURATION, CLOSING_DURATION } from './constants'
 import { createCanvas } from './canvas'
+import { drawRetro, drawRetroBoot } from './retro'
 
 const SCREEN_LINES: Record<ScreenKey, string[]> = {
   ab: [
@@ -65,7 +67,7 @@ export class ScreenTexture {
   constructor(kind: MonitorKind, key?: ScreenKey) {
     this.kind = kind
     this.key = key
-    this.canvas = createCanvas(256, 192)
+    this.canvas = createCanvas(512, 384)
     this.context = this.canvas.getContext('2d')!
     this.texture = new THREE.CanvasTexture(this.canvas)
     this.state = kind === 'noise' ? 'noise' : 'off'
@@ -77,7 +79,7 @@ export class ScreenTexture {
   }
 
   capture(): void {
-    const snapshot = createCanvas(256, 192)
+    const snapshot = createCanvas(512, 384)
     snapshot.getContext('2d')!.drawImage(this.canvas, 0, 0)
     this.snapshot = snapshot
   }
@@ -92,8 +94,16 @@ export class ScreenTexture {
   draw(state: MonitorState, time: number): void {
     this.state = state
     const context = this.context
+    context.setTransform(2, 0, 0, 2, 0, 0)
 
-    if (state === 'noise') {
+    if (state === 'dark') {
+      context.fillStyle = '#030706'
+      context.fillRect(0, 0, 256, 192)
+    } else if (state === 'retroBoot') {
+      drawRetroBoot(context, time, this.t0)
+    } else if (state === 'retro') {
+      drawRetro(context)
+    } else if (state === 'noise') {
       for (let i = 0; i < noiseData.data.length; i += 4) {
         const value = (Math.random() * 230) | 0
         noiseData.data[i] = value
@@ -108,7 +118,7 @@ export class ScreenTexture {
       context.fillStyle = '#000000'
       context.fillRect(0, 0, 256, 192)
     } else if (state === 'closing') {
-      const progress = Math.min(1, (time - this.t0) / 400)
+      const progress = Math.min(1, (time - this.t0) / CLOSING_DURATION)
       context.fillStyle = '#030706'
       context.fillRect(0, 0, 256, 192)
 
@@ -128,7 +138,7 @@ export class ScreenTexture {
       this.drawContent(context)
 
       if (state === 'boot') {
-        const progress = Math.min(1, (time - this.t0) / 700)
+        const progress = Math.min(1, (time - this.t0) / BOOT_DURATION)
         context.fillStyle = `rgba(200,255,224,${0.5 * (1 - progress)})`
         context.fillRect(0, 0, 256, 192)
         context.fillStyle = 'rgba(107,255,158,.35)'

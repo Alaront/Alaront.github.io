@@ -41,7 +41,15 @@ const recipes = {
   'prop-extinguisher': 'ext',
   'prop-clock': 'clock',
   'prop-sign': 'sign',
+  'retro-hdd': 'retroHdd',
+  'retro-chime': 'retroChime',
 } as const
+
+const knocks = [
+  ['knock-1', 1],
+  ['knock-2', 2],
+  ['knock-3', 3],
+] as const
 
 const expectClose = (
   actual: unknown,
@@ -80,23 +88,43 @@ const expectClose = (
   expect(actual, path).toBe(expected)
 }
 
+const renderRecipe = (
+  recipe: (recipes: ReturnType<typeof createRecipes>) => void,
+): RecordedEvent[] => {
+  const events: RecordedEvent[] = []
+  const sink: SoundSink = {
+    blip: (type, f1, f2, du, v, w = 0) => {
+      events.push({ k: 'osc', type, f1, f2, du, v, w })
+    },
+    noiseBurst: (du, v, f, q, type, w = 0) => {
+      events.push({ k: 'noise', du, v, f, q, type, w })
+    },
+  }
+  const random = mulberry32(1234)
+  const allRecipes = createRecipes(sink, random)
+  recipe(allRecipes)
+  return events
+}
+
 describe('audio recipes golden test', () => {
   for (const [fixtureName, recipeName] of Object.entries(recipes)) {
     it(`${fixtureName} matches sounds.json`, () => {
-      const events: RecordedEvent[] = []
-      const sink: SoundSink = {
-        blip: (type, f1, f2, du, v, w = 0) => {
-          events.push({ k: 'osc', type, f1, f2, du, v, w })
-        },
-        noiseBurst: (du, v, f, q, type, w = 0) => {
-          events.push({ k: 'noise', du, v, f, q, type, w })
-        },
-      }
-      const random = mulberry32(1234)
-      const allRecipes = createRecipes(sink, random)
-      allRecipes[recipeName]()
-
+      const events = renderRecipe((allRecipes) => allRecipes[recipeName]())
       expectClose(events, fixture.sounds[fixtureName]!.events, fixtureName)
     })
   }
+
+  for (const [fixtureName, count] of knocks) {
+    it(`${fixtureName} matches sounds.json`, () => {
+      const events = renderRecipe((allRecipes) => allRecipes.knock(count))
+      expectClose(events, fixture.sounds[fixtureName]!.events, fixtureName)
+    })
+  }
+
+  it('gives the third knock more layers than the first two', () => {
+    const first = renderRecipe((allRecipes) => allRecipes.knock(1))
+    const second = renderRecipe((allRecipes) => allRecipes.knock(2))
+    const third = renderRecipe((allRecipes) => allRecipes.knock(3))
+    expect([first.length, second.length, third.length]).toEqual([3, 3, 5])
+  })
 })

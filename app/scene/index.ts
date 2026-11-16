@@ -1,7 +1,8 @@
 import * as THREE from 'three'
-import type { SceneApi, SceneContext, ScreenKey } from './context'
+import type { Monitor, SceneApi, SceneContext, ScreenKey } from './context'
 import {
   STOP_SCREENS,
+  cacheMonitorCenters,
   computeStops,
   getActiveStop,
   getCameraPose,
@@ -15,7 +16,9 @@ import { createRoom } from './models/room'
 import { AmbientAudio } from './audio/ambient'
 import { AudioEngine } from './audio/engine'
 import { createRecipes } from './audio/recipes'
-import { createPropActions, findPropObject } from './interactions/propActions'
+import { createPropActions } from './interactions/propActions'
+import { knockMonitor, retroStart } from './interactions/knock'
+import { resolveSceneClick } from './interactions/raycast'
 import { ledColor, onArrive, tick, toggle } from './screens/state'
 
 export const SCENE_PALETTE = {
@@ -66,11 +69,38 @@ export function createScene({
   const recipes = createRecipes(audioEngine)
   const ambient = new AmbientAudio(audioEngine)
   const propActions = createPropActions(context, recipes)
+  const retroTimers = new Map<Monitor, () => void>()
+
+  const clearRetroTimer = (monitor: Monitor): void => {
+    const cancel = retroTimers.get(monitor)
+    if (!cancel) return
+    cancel()
+    retroTimers.delete(monitor)
+  }
+
+  const playPowerToggle = (monitor: Monitor, now: number): void => {
+    toggle(monitor, now)
+    if (monitor.state === 'boot') recipes.monitorOn()
+    else if (monitor.state === 'closing') recipes.monitorOff()
+    else if (monitor.state === 'noise') recipes.uiClick()
+  }
+
+  const resetMonitorMotion = (monitor: Monitor): void => {
+    if (monitor.base) {
+      monitor.group.position.x = monitor.base.x
+      monitor.group.rotation.z = 0
+      monitor.base = undefined
+    }
+    monitor.kn = 0
+    monitor.knT = 0
+    monitor.next = null
+    clearRetroTimer(monitor)
+  }
 
   scene.add(createRoom(context))
   scene.updateMatrixWorld(true)
   batchStaticGeometry(scene)
-
+  cacheMonitorCenters(context)
 
   let stops = computeStops(context, camera.aspect)
   let smoothedProgress = 0
@@ -116,11 +146,9 @@ export function createScene({
       -((event.clientY / window.innerHeight) * 2 - 1),
     )
     raycaster.setFromCamera(pointer, camera)
-    const hasPowerButton = raycaster.intersectObjects(context.hits, false).length
-    const hasProp = Boolean(
-      findPropObject(raycaster.intersectObjects(context.props, true)[0]?.object),
-    )
-    canvas.style.cursor = hasPowerButton || hasProp ? 'pointer' : 'default'
+    canvas.style.cursor = resolveSceneClick(raycaster, context)
+      ? 'pointer'
+      : 'default'
   }
 
   const onCanvasClick = (event: MouseEvent) => {
@@ -130,44 +158,50 @@ export function createScene({
       -((event.clientY / window.innerHeight) * 2 - 1),
     )
     raycaster.setFromCamera(pointer, camera)
-    const hits = raycaster.intersectObjects(context.hits, false)
-    const hit = hits[0]
+    const click = resolveSceneClick(raycaster, context)
+    if (!click) return
 
-    if (hit) {
-      const monitor = hit.object.userData.monitor as
-        | SceneContext['monitors'][number]
-        | undefined
-      if (monitor) {
-        const now = performance.now()
-        if (bricked) {
-          if (monitor.state === 'off' || monitor.state === 'closing') {
-            monitor.state = 'noise'
-            monitor.autoPowered = true
-            recipes.monitorOn()
-          } else {
-            monitor.state = 'closing'
-            monitor.texture.capture()
-            recipes.monitorOff()
-          }
-          monitor.t0 = now
-          monitor.pressedAt = now
-          monitor.texture.markDirty()
-          monitor.texture.draw(monitor.state, now)
-          return
+    const now = performance.now()
+
+    if (click.type === 'power') {
+      const monitor = click.monitor
+      if (bricked) {
+        if (monitor.state === 'off' || monitor.state === 'closing') {
+          monitor.state = 'noise'
+          monitor.autoPowered = true
+          recipes.monitorOn()
+        } else {
+          monitor.state = 'closing'
+          monitor.next = null
+          monitor.texture.capture()
+          recipes.monitorOff()
         }
-
-        toggle(monitor, now)
-        if (monitor.state === 'boot') recipes.monitorOn()
-        else if (monitor.state === 'closing') recipes.monitorOff()
-        else if (monitor.state === 'noise') recipes.uiClick()
+        clearRetroTimer(monitor)
+        monitor.t0 = now
+        monitor.pressedAt = now
+        monitor.texture.t0 = now
+        monitor.texture.markDirty()
+        monitor.texture.draw(monitor.state, now)
         return
       }
+
+      playPowerToggle(monitor, now)
+      return
     }
 
-    const propHit = raycaster.intersectObjects(context.props, true)[0]
-    const prop = findPropObject(propHit?.object)
-    const act = prop?.userData.act as keyof typeof propActions | undefined
-    if (prop && act) propActions[act](prop)
+    if (click.type === 'knock') {
+      knockMonitor(click.monitor, now, {
+        recipes,
+        effects: context.effects,
+        reducedMotion,
+      })
+      return
+    }
+
+    const act = click.object.userData.act as
+      | keyof typeof propActions
+      | undefined
+    if (act) propActions[act](click.object)
   }
 
   window.addEventListener('resize', updateStops)
@@ -262,12 +296,23 @@ export function createScene({
     }
 
     for (const monitor of context.monitors) {
-      tick(monitor, time)
+      const event = tick(monitor, time)
+
+      if (event === 'retroBoot') {
+        clearRetroTimer(monitor)
+        retroTimers.set(monitor, retroStart(monitor, recipes))
+      } else if (event === 'monitorOn') {
+        recipes.monitorOn()
+      } else if (event === 'retro' || monitor.state !== 'retroBoot') {
+        clearRetroTimer(monitor)
+      }
 
       const frameKey =
         monitor.state === 'noise'
           ? Math.floor(time / noiseInterval)
-          : monitor.state === 'boot' || monitor.state === 'closing'
+          : monitor.state === 'boot' ||
+              monitor.state === 'closing' ||
+              monitor.state === 'retroBoot'
             ? Math.floor(time / 16)
             : 0
       if (frameKey !== monitor.frameKey || monitor.texture.dirty) {
@@ -373,11 +418,13 @@ export function createScene({
       frozen = false
       const now = performance.now()
       context.monitors.forEach((monitor) => {
+        resetMonitorMotion(monitor)
         monitor.state = 'off'
         monitor.autoPowered = true
         monitor.t0 = 0
         monitor.pressedAt = -1e9
         monitor.frameKey = -1
+        monitor.texture.t0 = now
         monitor.texture.markDirty()
         monitor.texture.draw('off', now)
       })
@@ -388,6 +435,8 @@ export function createScene({
     },
     freeze: () => {
       frozen = true
+      retroTimers.forEach((cancel) => cancel())
+      retroTimers.clear()
       Object.values(overlays).forEach((overlay) =>
         overlay?.classList.remove('on'),
       )
@@ -397,11 +446,14 @@ export function createScene({
       bricked = false
       const now = performance.now()
       context.monitors.forEach((monitor) => {
+        resetMonitorMotion(monitor)
         if (monitor.kind === 'content') {
           monitor.state = 'boot'
           monitor.t0 = now
+          monitor.texture.t0 = now
         } else if (monitor.kind === 'noise') {
           monitor.state = 'noise'
+          monitor.texture.t0 = now
         }
         monitor.autoPowered = true
         monitor.texture.markDirty()
@@ -412,12 +464,15 @@ export function createScene({
         if (monitor.state === 'on') {
           monitor.state = 'boot'
           monitor.t0 = performance.now()
+          monitor.texture.t0 = monitor.t0
           monitor.texture.markDirty()
         }
       })
     },
     dispose: () => {
       stopLoop()
+      retroTimers.forEach((cancel) => cancel())
+      retroTimers.clear()
       ambient.dispose()
       audioEngine.dispose()
       window.removeEventListener('resize', updateStops)

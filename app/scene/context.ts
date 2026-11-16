@@ -2,7 +2,15 @@ import type * as THREE from 'three'
 import type { ScreenTexture } from './screens/texture'
 
 export type ScreenKey = 'ab' | 'fe' | 'be' | 'pl' | 'pd' | 'tm' | 'ct'
-export type MonitorState = 'off' | 'boot' | 'on' | 'noise' | 'closing'
+export type MonitorState =
+  | 'off'
+  | 'boot'
+  | 'on'
+  | 'noise'
+  | 'closing'
+  | 'dark'
+  | 'retroBoot'
+  | 'retro'
 export type MonitorKind = 'content' | 'noise' | 'off'
 export type PropAct =
   | 'tower'
@@ -30,6 +38,11 @@ export interface Monitor {
   pressedAt: number
   autoPowered: boolean
   frameKey: number
+  kn?: number
+  knT?: number
+  next?: 'retro' | 'normal' | null
+  base?: THREE.Vector3
+  c0?: THREE.Vector3
 }
 
 export interface Stop {

@@ -46,7 +46,14 @@ function glassCenter(
 ): THREE.Vector3 {
   const monitor = context.monitorByKey[key]
   if (!monitor) return new THREE.Vector3()
-  return monitor.glass.localToWorld(new THREE.Vector3(0, 0, 0.15))
+  monitor.c0 ??= monitor.glass.localToWorld(new THREE.Vector3(0, 0, 0.15))
+  return monitor.c0
+}
+
+export function cacheMonitorCenters(context: SceneContext): void {
+  for (const monitor of context.monitors) {
+    monitor.c0 ??= monitor.glass.localToWorld(new THREE.Vector3(0, 0, 0.15))
+  }
 }
 
 export function computeStop(
