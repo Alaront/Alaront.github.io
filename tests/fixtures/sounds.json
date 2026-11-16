@@ -5,10 +5,10 @@
   "seedNote": "Math.random is re-seeded with this seed before each sound; the order of random calls must be preserved",
   "master_gain": 0.8,
   "event_formats": {
-   "osc": "{k:\"osc\",type,f1,f2,du,v,w}: oscillator, exponential frequency ramp f1->f2 over du seconds, gain v -> 0.001 over du, delay w seconds",
+   "osc": "{k:\"osc\",type,f1,f2,du,v,w}: oscillator (sine|square|sawtooth|triangle), exponential frequency ramp f1->f2 over du seconds, gain v -> 0.001 over du, delay w seconds",
    "noise": "{k:\"noise\",du,v,f,q,type,w}: white noise -> biquad(type,f,q) -> gain v -> 0.001 over du, delay w seconds"
   },
-  "usage": "Golden test: replace blip/noiseBurst by recorders, seed the RNG, call each recipe, compare the recorded list with events (deep equal, numbers compared with 1e-9 tolerance)."
+  "usage": "Golden test: replace blip/noiseBurst by recorders, seed the RNG, call each recipe, compare the recorded list with events (deep equal, numbers compared with 1e-9 tolerance). Composite files are for listening only (no events)."
  },
  "sounds": {
   "ui-click": {
@@ -1092,6 +1092,293 @@
      "q": 1,
      "type": "highpass",
      "w": 0.6
+    }
+   ]
+  },
+  "knock-1": {
+   "file": "knock-1.wav",
+   "description": "knock on a monitor, 1st/2nd: dull plastic thump 170->70 Hz with random pitch +-8% + body resonance ~430 Hz + lowpassed noise tap",
+   "seconds": 0.28,
+   "events": [
+    {
+     "k": "osc",
+     "type": "sine",
+     "f1": 158.39362340494992,
+     "f2": 65.22090375497937,
+     "du": 0.11,
+     "v": 0.22,
+     "w": 0
+    },
+    {
+     "k": "osc",
+     "type": "sine",
+     "f1": 400.6426944948733,
+     "f2": 354.05633466988803,
+     "du": 0.05,
+     "v": 0.06,
+     "w": 0
+    },
+    {
+     "k": "noise",
+     "du": 0.05,
+     "v": 0.18,
+     "f": 900,
+     "q": 0.7,
+     "type": "lowpass",
+     "w": 0
+    }
+   ]
+  },
+  "knock-2": {
+   "file": "knock-2.wav",
+   "description": "knock on a monitor (same recipe, different random pitch)",
+   "seconds": 0.28,
+   "events": [
+    {
+     "k": "osc",
+     "type": "sine",
+     "f1": 158.39362340494992,
+     "f2": 65.22090375497937,
+     "du": 0.11,
+     "v": 0.22,
+     "w": 0
+    },
+    {
+     "k": "osc",
+     "type": "sine",
+     "f1": 400.6426944948733,
+     "f2": 354.05633466988803,
+     "du": 0.05,
+     "v": 0.06,
+     "w": 0
+    },
+    {
+     "k": "noise",
+     "du": 0.05,
+     "v": 0.18,
+     "f": 900,
+     "q": 0.7,
+     "type": "lowpass",
+     "w": 0
+    }
+   ]
+  },
+  "knock-3": {
+   "file": "knock-3.wav",
+   "description": "3rd knock: same thump + heavier sub thump 110->45 Hz + short electrical zap (highpass noise)",
+   "seconds": 0.39,
+   "events": [
+    {
+     "k": "osc",
+     "type": "sine",
+     "f1": 158.39362340494992,
+     "f2": 65.22090375497937,
+     "du": 0.11,
+     "v": 0.22,
+     "w": 0
+    },
+    {
+     "k": "osc",
+     "type": "sine",
+     "f1": 400.6426944948733,
+     "f2": 354.05633466988803,
+     "du": 0.05,
+     "v": 0.06,
+     "w": 0
+    },
+    {
+     "k": "noise",
+     "du": 0.05,
+     "v": 0.18,
+     "f": 900,
+     "q": 0.7,
+     "type": "lowpass",
+     "w": 0
+    },
+    {
+     "k": "osc",
+     "type": "sine",
+     "f1": 110,
+     "f2": 45,
+     "du": 0.2,
+     "v": 0.25,
+     "w": 0.02
+    },
+    {
+     "k": "noise",
+     "du": 0.08,
+     "v": 0.1,
+     "f": 2500,
+     "q": 1,
+     "type": "highpass",
+     "w": 0.03
+    }
+   ]
+  },
+  "retro-hdd": {
+   "file": "retro-hdd.wav",
+   "description": "old disk seeks during retro boot: 5 short square clicks 110-160 Hz",
+   "seconds": 0.89,
+   "events": [
+    {
+     "k": "osc",
+     "type": "square",
+     "f1": 113.66474890615791,
+     "f2": 60,
+     "du": 0.02,
+     "v": 0.05,
+     "w": 0
+    },
+    {
+     "k": "osc",
+     "type": "square",
+     "f1": 145.17059949226677,
+     "f2": 60,
+     "du": 0.02,
+     "v": 0.05,
+     "w": 0.18
+    },
+    {
+     "k": "osc",
+     "type": "square",
+     "f1": 155.1428009546362,
+     "f2": 60,
+     "du": 0.02,
+     "v": 0.05,
+     "w": 0.31
+    },
+    {
+     "k": "osc",
+     "type": "square",
+     "f1": 158.5274683102034,
+     "f2": 60,
+     "du": 0.02,
+     "v": 0.05,
+     "w": 0.55
+    },
+    {
+     "k": "osc",
+     "type": "square",
+     "f1": 112.04819880891591,
+     "f2": 60,
+     "du": 0.02,
+     "v": 0.05,
+     "w": 0.7
+    }
+   ]
+  },
+  "retro-chime": {
+   "file": "retro-chime.wav",
+   "description": "original startup chime for the retro screen: D5 A4 F#5 A5 arpeggio (sine + triangle octave) then D major pad (D4 F#4 A4 D5), 1.3 s",
+   "seconds": 2.17,
+   "events": [
+    {
+     "k": "osc",
+     "type": "sine",
+     "f1": 587.33,
+     "f2": 587.33,
+     "du": 0.5,
+     "v": 0.07,
+     "w": 0
+    },
+    {
+     "k": "osc",
+     "type": "triangle",
+     "f1": 1174.66,
+     "f2": 1174.66,
+     "du": 0.3,
+     "v": 0.015,
+     "w": 0
+    },
+    {
+     "k": "osc",
+     "type": "sine",
+     "f1": 440,
+     "f2": 440,
+     "du": 0.5,
+     "v": 0.07,
+     "w": 0.16
+    },
+    {
+     "k": "osc",
+     "type": "triangle",
+     "f1": 880,
+     "f2": 880,
+     "du": 0.3,
+     "v": 0.015,
+     "w": 0.16
+    },
+    {
+     "k": "osc",
+     "type": "sine",
+     "f1": 739.99,
+     "f2": 739.99,
+     "du": 0.5,
+     "v": 0.07,
+     "w": 0.32
+    },
+    {
+     "k": "osc",
+     "type": "triangle",
+     "f1": 1479.98,
+     "f2": 1479.98,
+     "du": 0.3,
+     "v": 0.015,
+     "w": 0.32
+    },
+    {
+     "k": "osc",
+     "type": "sine",
+     "f1": 880,
+     "f2": 880,
+     "du": 0.5,
+     "v": 0.07,
+     "w": 0.48
+    },
+    {
+     "k": "osc",
+     "type": "triangle",
+     "f1": 1760,
+     "f2": 1760,
+     "du": 0.3,
+     "v": 0.015,
+     "w": 0.48
+    },
+    {
+     "k": "osc",
+     "type": "sine",
+     "f1": 293.66,
+     "f2": 293.66,
+     "du": 1.3,
+     "v": 0.05,
+     "w": 0.7
+    },
+    {
+     "k": "osc",
+     "type": "sine",
+     "f1": 369.99,
+     "f2": 369.99,
+     "du": 1.3,
+     "v": 0.05,
+     "w": 0.7
+    },
+    {
+     "k": "osc",
+     "type": "sine",
+     "f1": 440,
+     "f2": 440,
+     "du": 1.3,
+     "v": 0.05,
+     "w": 0.7
+    },
+    {
+     "k": "osc",
+     "type": "sine",
+     "f1": 587.33,
+     "f2": 587.33,
+     "du": 1.3,
+     "v": 0.05,
+     "w": 0.7
     }
    ]
   }

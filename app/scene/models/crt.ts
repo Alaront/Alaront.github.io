@@ -127,6 +127,19 @@ export function createCrt(
   group.add(hit)
   context.hits.push(hit)
 
+  const bodyHit = new THREE.Mesh(
+    new THREE.BoxGeometry(bodyWidth, bodyHeight + 0.2, 1.2),
+    new THREE.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    }),
+  )
+  bodyHit.position.set(0, screenY - 0.05, -0.25)
+  bodyHit.visible = false
+  bodyHit.userData.monitorBodyHit = true
+  group.add(bodyHit)
+
   const state = kind === 'noise' ? 'noise' : 'off'
   const ledMesh = led(group, LED_COLORS[state], 0.57, -0.64, 0.17, 0.05)
   ledMesh.userData.dynamic = true
@@ -175,6 +188,9 @@ export function createCrt(
     pressedAt: -1e9,
     autoPowered: false,
     frameKey: -1,
+    kn: 0,
+    knT: -1e9,
+    next: null,
   }
 
   hit.userData.monitor = monitor
