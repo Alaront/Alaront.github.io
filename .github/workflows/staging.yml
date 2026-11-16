@@ -1,0 +1,46 @@
+name: Deploy staging
+
+on:
+  push:
+    branches:
+      - redesign-portfolio
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://alaront.github.io/portfolio-staging/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.3
+          cache: npm
+      - run: npm ci
+      - run: npm run generate
+        env:
+          NUXT_APP_BASE_URL: /portfolio-staging/
+          NUXT_PUBLIC_SITE_URL: https://alaront.github.io/portfolio-staging
+          NUXT_PUBLIC_ENV: staging
+      - name: Staging robots
+        run: |
+          printf 'User-agent: *
+Disallow: /
+' > .output/public/robots.txt
+          rm -f .output/public/sitemap.xml
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          personal_token: ${{ secrets.STAGING_DEPLOY_TOKEN }}
+          external_repository: Alaront/portfolio-staging
+          publish_branch: gh-pages
+          publish_dir: .output/public
+          force_orphan: true

@@ -9,8 +9,11 @@ export const projects: Project[] = [
     stack: ['Ruby', 'JavaScript', 'Slim', 'Vite', 'Swiper'],
     demo: 'https://silkway2022.travelask.ru/',
     code: null,
-    description: { en: 'OWNER-TODO', ru: 'OWNER-TODO' },
-    images: [],
+    description: {
+      en: 'Travel booking promo site with a Slim/JavaScript front end, Vite build and Swiper galleries.',
+      ru: 'Промо-сайт для бронирования путешествий: фронтенд на Slim/JavaScript, сборка Vite и галереи Swiper.',
+    },
+    images: ['/projects/silkway.jpg'],
   },
   {
     hash: '7b20e4d',
@@ -20,8 +23,11 @@ export const projects: Project[] = [
     stack: ['React', 'Express', 'TypeScript', 'Sequelize'],
     demo: 'https://pern-shop-project.onrender.com/',
     code: 'https://github.com/Alaront/PERN-shop',
-    description: { en: 'OWNER-TODO', ru: 'OWNER-TODO' },
-    images: [],
+    description: {
+      en: 'Full-stack e-commerce demo: React storefront, Express/TypeScript API and Sequelize data layer.',
+      ru: 'Full-stack демо интернет-магазина: витрина на React, API на Express/TypeScript и слой данных Sequelize.',
+    },
+    images: ['/projects/pern-shop.jpg'],
   },
   {
     hash: 'c58d1fa',
@@ -31,8 +37,11 @@ export const projects: Project[] = [
     stack: ['Vue', 'TypeScript', 'Swiper', 'GSAP', 'Scss'],
     demo: 'https://tglabs.ru/',
     code: null,
-    description: { en: 'OWNER-TODO', ru: 'OWNER-TODO' },
-    images: [],
+    description: {
+      en: 'Agency website with Vue and TypeScript, GSAP animation, Swiper sliders and SCSS.',
+      ru: 'Сайт агентства на Vue и TypeScript с анимацией GSAP, слайдерами Swiper и SCSS.',
+    },
+    images: ['/projects/tglabs.jpg'],
   },
   {
     hash: '19e6b03',
@@ -42,8 +51,11 @@ export const projects: Project[] = [
     stack: ['Vue', 'TypeScript', 'TG API', 'Swiper'],
     demo: 'https://t.me/tglabs_agency/8',
     code: null,
-    description: { en: 'OWNER-TODO', ru: 'OWNER-TODO' },
-    images: [],
+    description: {
+      en: 'Telegram Mini App with a Vue/TypeScript interface, Telegram Web App API and touch-friendly Swiper navigation.',
+      ru: 'Telegram Mini App с интерфейсом на Vue/TypeScript, Telegram Web App API и адаптированной под касания навигацией Swiper.',
+    },
+    images: ['/projects/tg-mini-app.jpg'],
   },
   {
     hash: 'e4a7d95',
@@ -53,8 +65,11 @@ export const projects: Project[] = [
     stack: ['Pug', 'JavaScript', 'Webpack', 'Swiper', 'Sass'],
     demo: '/pages/portfolio/valorant/production/index.html',
     code: 'https://github.com/Alaront/Alaront.github.io',
-    description: { en: 'OWNER-TODO', ru: 'OWNER-TODO' },
-    images: [],
+    description: {
+      en: 'Valorant-inspired fan landing page built with Pug, JavaScript, Webpack, Swiper and Sass; preserved as a legacy demo.',
+      ru: 'Фан-лендинг в стиле Valorant на Pug, JavaScript, Webpack, Swiper и Sass; сохранён как legacy-демо.',
+    },
+    images: ['/projects/valorant.jpg'],
   },
   {
     hash: '02bc8f6',
@@ -64,7 +79,10 @@ export const projects: Project[] = [
     stack: ['Gulp', 'Sass', 'jQuery', 'WordPress', 'Slick'],
     demo: 'https://kartaapple.com/',
     code: null,
-    description: { en: 'OWNER-TODO', ru: 'OWNER-TODO' },
-    images: [],
+    description: {
+      en: 'Corporate karting center website on WordPress with a Gulp/Sass front end, jQuery interactions and Slick sliders.',
+      ru: 'Корпоративный сайт картинг-центра на WordPress: фронтенд Gulp/Sass, интерактив на jQuery и слайдеры Slick.',
+    },
+    images: ['/projects/kart-apple.jpg'],
   },
 ]

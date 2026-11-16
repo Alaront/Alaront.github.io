@@ -24,7 +24,7 @@ Portfolio 3D for https://alaront.github.io. Nuxt 4 static site (SSG) deployed to
 
 ## CI/CD and deployment
 
-CI/CD and deployment are intentionally deferred to the final stage of development. Do not add or modify `.github/workflows` until then. The existing `.github/workflows/main.yml` belongs to the legacy site on `master` and is not part of the redesign.
+CI/CD is implemented in stage 08: `ci.yml` runs checks, `staging.yml` deploys `redesign-portfolio` to `Alaront/portfolio-staging`, and `deploy.yml` deploys `master` to GitHub Pages. The legacy `main.yml` is removed on the launch branch. Do not merge to `master` or enable production deployment until the owner gives written acceptance.
 
 ## Local reference package
 
