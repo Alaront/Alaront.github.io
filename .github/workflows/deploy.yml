@@ -33,6 +33,7 @@ jobs:
           NUXT_APP_BASE_URL: /
           NUXT_PUBLIC_SITE_URL: https://alaront.github.io
           NUXT_PUBLIC_ENV: production
+          NUXT_PUBLIC_YM_ID: ${{ vars.NUXT_PUBLIC_YM_ID }}
       - run: npm run check:seo
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
