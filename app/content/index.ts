@@ -1,0 +1,6 @@
+export * from './types'
+export { about } from './about'
+export { backendSkills, frontendSkills } from './skills'
+export { projects } from './projects'
+export { contacts } from './contacts'
+export { sudoPassword, terminalUser } from './terminal'

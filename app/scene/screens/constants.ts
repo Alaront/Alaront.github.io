@@ -1,0 +1,9 @@
+export const BOOT_DURATION = 700
+export const CLOSING_DURATION = 400
+export const DARK_DURATION = 500
+export const RETRO_BOOT_DURATION = 3200
+export const KNOCK_GAP = 1200
+export const KNOCKS = 3
+export const SHAKE_DURATION = 400
+export const RETRO_HDD_DELAYS = [400, 1500] as const
+export const RETRO_CHIME_DELAY = 2600

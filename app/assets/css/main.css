@@ -1,0 +1,433 @@
+@import '@fontsource/ubuntu-mono/latin-400.css';
+@import '@fontsource/ubuntu-mono/latin-700.css';
+@import '@fontsource/ubuntu-mono/cyrillic-400.css';
+@import '@fontsource/ubuntu-mono/cyrillic-700.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--room);
+  color: var(--mint);
+}
+
+html.boot-lock,
+html.boot-lock body {
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Ubuntu Mono', monospace;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--ph);
+}
+
+a:hover {
+  color: var(--amber);
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -64px;
+  z-index: 40;
+  padding: 8px 12px;
+  color: var(--screen);
+  background: var(--amber);
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.scene-status {
+  position: fixed;
+  right: 12px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  left: 12px;
+  z-index: 20;
+  margin: 0;
+  padding: 8px 12px;
+  color: var(--amber);
+  text-align: center;
+  background: rgba(6, 16, 11, 0.92);
+  border: 1px solid var(--dim);
+}
+
+#boot {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  padding: 5vh 5vw;
+  background: #000;
+  color: var(--ph);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+#boot pre {
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.boot-body {
+  display: flex;
+  flex: 1 1 auto;
+  gap: clamp(24px, 4vw, 64px);
+  min-height: 0;
+}
+
+.boot-log {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 8px;
+  scrollbar-color: var(--dim) transparent;
+  scrollbar-width: thin;
+}
+
+.boot-line {
+  display: block;
+}
+
+.boot-line.error {
+  color: var(--error);
+}
+
+.boot-line.warning {
+  color: var(--amber);
+}
+
+.boot-time {
+  color: var(--dim);
+}
+
+.boot-stamp {
+  color: var(--mint);
+  opacity: 0.85;
+}
+
+#boot .boot-art {
+  flex: 0 0 auto;
+  align-self: center;
+  color: var(--dim);
+  font-size: clamp(8px, 0.8vw, 11px);
+  line-height: 1.05;
+  white-space: pre;
+  overflow-wrap: normal;
+  text-shadow: 0 0 10px rgba(107, 255, 158, 0.18);
+  user-select: none;
+  pointer-events: none;
+}
+
+.boot-art .art-dim {
+  color: var(--dim);
+}
+
+.boot-art .art-accent {
+  color: var(--amber);
+}
+
+.boot-art .art-bright {
+  color: var(--mint);
+}
+
+.boot-art .art-ph {
+  color: var(--ph);
+}
+
+.boot-ready {
+  flex: 0 0 auto;
+  margin: 18px 0 0;
+  color: var(--amber);
+  animation: blink 1s steps(2) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+#c {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#top {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+#top nav {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 10px;
+  background: rgba(6, 16, 11, 0.7);
+  border: 1px solid var(--dim);
+}
+
+#top a {
+  text-decoration: none;
+}
+
+#top a[aria-current='true'] {
+  color: var(--amber);
+}
+
+#top span {
+  color: var(--dim);
+}
+
+#top .sound-btn {
+  padding: 6px 10px;
+  color: var(--ph);
+  font: inherit;
+  background: rgba(6, 16, 11, 0.7);
+  border: 1px solid var(--dim);
+  cursor: pointer;
+}
+
+#top .sound-btn[aria-pressed='false'] {
+  color: var(--dim);
+}
+
+.volume-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 8px;
+  color: var(--ph);
+  font-size: 12px;
+  background: rgba(6, 16, 11, 0.7);
+  border: 1px solid var(--dim);
+}
+
+.volume-control.muted {
+  opacity: 0.55;
+}
+
+.volume-control input[type='range'] {
+  width: 90px;
+  accent-color: var(--ph);
+  cursor: pointer;
+}
+
+.volume-label {
+  color: var(--dim);
+}
+
+.volume-value {
+  min-width: 32px;
+  color: var(--mint);
+  text-align: right;
+}
+
+#content {
+  display: grid;
+  gap: 16px;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 80px 20px 48px;
+}
+
+.screen {
+  padding: 22px 26px;
+  background: var(--screen);
+  border: 1px solid var(--dim);
+}
+
+.screen h2 {
+  margin: 0 0 14px;
+  color: var(--ph);
+  font-size: 24px;
+}
+
+.screen h3 {
+  margin: 0 0 6px;
+  color: var(--mint);
+  font-size: 18px;
+}
+
+.dim,
+.hash {
+  color: var(--dim);
+}
+
+.about-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0;
+}
+
+.about-list dt {
+  color: var(--ph);
+  font-weight: 700;
+}
+
+.about-list dd {
+  margin: 0;
+  color: var(--mint);
+}
+
+.skill-group {
+  margin-top: 14px;
+}
+
+.skill-group:first-of-type {
+  margin-top: 0;
+}
+
+.skill-group ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 0;
+  margin: 4px 0 0;
+  list-style: none;
+}
+
+.skill-group li {
+  color: var(--mint);
+}
+
+.project-list {
+  display: grid;
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.project-list article {
+  padding-left: 14px;
+  border-left: 2px solid var(--dim);
+}
+
+.project-list article p {
+  margin: 6px 0;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  margin: 8px 0;
+  list-style: none;
+}
+
+.tags li {
+  padding: 0 8px;
+  color: var(--mint);
+  font-size: 15px;
+  border: 1px solid var(--dim);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.terminal-preview {
+  margin: 0;
+  color: var(--mint);
+  font: inherit;
+  white-space: pre-wrap;
+}
+
+.contact-list {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+@media (max-width: 900px) {
+  #boot .boot-art {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  #boot {
+    padding: 4vh 4vw;
+    font-size: 13px;
+  }
+
+  #content {
+    padding: 72px 12px 32px;
+  }
+
+  .screen {
+    padding: 18px;
+  }
+
+  .about-list {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .about-list dd {
+    margin-bottom: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

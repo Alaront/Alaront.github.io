@@ -13,6 +13,17 @@ dist-ssr
 *.local
 .env
 .vite
+.nuxt
+.output
+.data
+.nitro
+.cache
+
+# Local reference package from the architect (not part of the site)
+/doc/
+
+# Unit tests and fixtures are local-only
+/tests/
 
 # Editor directories and files
 .vscode/*
