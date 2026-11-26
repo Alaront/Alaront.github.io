@@ -1,10 +1,11 @@
 {
   "meta": {
-    "title": "Frontend-разработчик Александр (Alaront) — 5+ лет опыта",
-    "description": "Портфолио frontend-разработчика Александра (Alaront): 5+ лет опыта, 10+ коммерческих проектов на Vue, React, TypeScript, Node.js, Laravel и Telegram Mini Apps.",
-    "h1": "Александр (Alaront) — frontend-разработчик с опытом 5+ лет",
+    "title": "Frontend-разработчик Александр Приходько (Alaront) — 5+ лет",
+    "description": "Портфолио Александра Приходько (Alaront), frontend-разработчика с опытом 5+ лет и 10+ коммерческими проектами на Vue, React, TypeScript, Node.js и Laravel.",
+    "h1": "Александр Приходько (Alaront) — frontend-разработчик с опытом 5+ лет",
     "jobTitle": "Frontend-разработчик",
-    "personName": "Александр"
+    "personName": "Александр Приходько",
+    "siteName": "Александр Приходько — Frontend-разработчик"
   },
   "nav": {
     "language": "Язык",

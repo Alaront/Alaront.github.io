@@ -1,10 +1,11 @@
 {
   "meta": {
-    "title": "Frontend Developer Alexander (Alaront) — 5+ Years Experience",
-    "description": "Portfolio of frontend developer Alexander (Alaront): 5+ years, 10+ commercial projects in Vue, React, TypeScript, Node.js, Laravel and Telegram Mini Apps.",
-    "h1": "Alexander (Alaront) — frontend developer with 5+ years of experience",
+    "title": "Frontend Developer Alexander Prikhodko (Alaront) — 5+ Years",
+    "description": "Portfolio of Alexander Prikhodko (Alaront), frontend developer with 5+ years and 10+ commercial projects in Vue, React, TypeScript, Node.js and Laravel.",
+    "h1": "Alexander Prikhodko (Alaront) — frontend developer with 5+ years of experience",
     "jobTitle": "Frontend developer",
-    "personName": "Alexander"
+    "personName": "Alexander Prikhodko",
+    "siteName": "Alexander Prikhodko — Frontend Developer"
   },
   "nav": {
     "language": "Language",

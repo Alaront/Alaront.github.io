@@ -247,7 +247,7 @@ useSeoMeta({
   author: `${t('meta.personName')} (Alaront)`,
   ogTitle: t('meta.title'),
   ogDescription: t('meta.description'),
-  ogSiteName: 'Alaront Portfolio',
+  ogSiteName: t('meta.siteName'),
   ogType: 'website',
   ogUrl: canonical.value,
   ogImage: ogImage.value,
@@ -318,7 +318,7 @@ useSchemaOrg([
     knowsLanguage: ['en', 'ru'],
   }),
   defineWebSite({
-    name: 'Alaront — Frontend Developer Portfolio',
+    name: t('meta.siteName'),
     description: t('meta.description'),
     url: `${siteUrl.value}/`,
     inLanguage: currentLocale.value,
