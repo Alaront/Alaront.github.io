@@ -16,6 +16,20 @@ export const projects: Project[] = [
     images: ['/projects/pobeda.jpg'],
   },
   {
+    hash: '7c4a1e8',
+    name: 'Tom Tailor',
+    branch: 'work',
+    role: { en: 'Front-end', ru: 'Фронтенд' },
+    stack: ['Vue', 'JavaScript', 'Vite', 'PHP'],
+    demo: 'https://tom-tailor.ru/',
+    code: null,
+    description: {
+      en: "Official Tom Tailor online store: women, men and kids catalogs, new arrivals, gift cards, outlet, blog and loyalty promotions. Vue/JavaScript front end on Vite with a PHP backend.",
+      ru: 'Официальный интернет-магазин Tom Tailor: каталоги женской, мужской и детской одежды, новинки, подарочные карты, аутлет, блог и акции программы лояльности. Фронтенд на Vue/JavaScript и Vite, бэкенд на PHP.',
+    },
+    images: ['/projects/tom-tailor.jpg'],
+  },
+  {
     hash: 'a1d7c33',
     name: 'KIKO Milano',
     branch: 'work',
@@ -56,20 +70,6 @@ export const projects: Project[] = [
       ru: 'Корпоративный сайт картинг-центра на WordPress: фронтенд Gulp/Sass, интерактив на jQuery и слайдеры Slick.',
     },
     images: ['/projects/kart-apple.jpg'],
-  },
-  {
-    hash: '7c4a1e8',
-    name: 'Tom Tailor',
-    branch: 'work',
-    role: { en: 'Front-end', ru: 'Фронтенд' },
-    stack: ['Vue', 'JavaScript', 'Vite', 'PHP'],
-    demo: 'https://tom-tailor.ru/',
-    code: null,
-    description: {
-      en: "Official Tom Tailor online store: women, men and kids catalogs, new arrivals, gift cards, outlet, blog and loyalty promotions. Vue/JavaScript front end on Vite with a PHP backend.",
-      ru: 'Официальный интернет-магазин Tom Tailor: каталоги женской, мужской и детской одежды, новинки, подарочные карты, аутлет, блог и акции программы лояльности. Фронтенд на Vue/JavaScript и Vite, бэкенд на PHP.',
-    },
-    images: ['/projects/tom-tailor.jpg'],
   },
   {
     hash: '2f8b6d4',
