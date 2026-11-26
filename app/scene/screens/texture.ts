@@ -13,7 +13,7 @@ const SCREEN_LINES: Record<ScreenKey, string[]> = {
     '$ neofetch',
     'alexander@alaront',
     'Role  Front-end',
-    'Exp   5 years',
+    'Exp   5+ years',
     'Stack Vue React TS',
   ],
   fe: [

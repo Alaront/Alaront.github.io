@@ -2,16 +2,16 @@ import type { AboutContent } from './types'
 
 export const about: AboutContent = {
   role: {
-    en: 'Front-end developer',
-    ru: 'Фронтенд-разработчик',
+    en: 'Frontend developer',
+    ru: 'Frontend-разработчик',
   },
   does: {
     en: 'Websites, web apps, Telegram mini apps',
     ru: 'Сайты, веб-приложения, мини-приложения Telegram',
   },
   experience: {
-    en: '5 years, 10+ commercial projects',
-    ru: '5 лет, 10+ коммерческих проектов',
+    en: '5+ years, 10+ commercial projects',
+    ru: '5+ лет, 10+ коммерческих проектов',
   },
   stack: {
     en: 'Vue, React, TypeScript, Node.js, Laravel',

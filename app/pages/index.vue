@@ -244,17 +244,23 @@ const knowsAbout = [
 useSeoMeta({
   title: t('meta.title'),
   description: t('meta.description'),
+  author: `${t('meta.personName')} (Alaront)`,
   ogTitle: t('meta.title'),
   ogDescription: t('meta.description'),
+  ogSiteName: 'Alaront Portfolio',
   ogType: 'website',
   ogUrl: canonical.value,
   ogImage: ogImage.value,
+  ogImageAlt: t('meta.h1'),
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
   ogLocale: currentLocale.value === 'ru' ? 'ru_RU' : 'en_US',
   ogLocaleAlternate: currentLocale.value === 'ru' ? ['en_US'] : ['ru_RU'],
   twitterCard: 'summary_large_image',
   twitterTitle: t('meta.title'),
   twitterDescription: t('meta.description'),
   twitterImage: ogImage.value,
+  twitterImageAlt: t('meta.h1'),
 })
 
 useHead({
@@ -270,6 +276,8 @@ useHead({
     { rel: 'alternate', hreflang: 'ru', href: localeUrl('ru') },
     { rel: 'alternate', hreflang: 'x-default', href: localeUrl('en') },
     { rel: 'icon', type: 'image/svg+xml', href: publicPath('favicon.svg') },
+    { rel: 'me', href: contacts.github },
+    { rel: 'me', href: contacts.habr },
   ],
   meta: [
     { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
@@ -301,14 +309,17 @@ useSchemaOrg([
   definePerson({
     name: t('meta.personName'),
     alternateName: 'Alaront',
+    description: t('meta.description'),
     jobTitle: t('meta.jobTitle'),
+    image: ogImage.value,
     url: siteUrl.value,
     sameAs: [contacts.github, contacts.habr],
     knowsAbout,
     knowsLanguage: ['en', 'ru'],
   }),
   defineWebSite({
-    name: 'Alaront Portfolio',
+    name: 'Alaront — Frontend Developer Portfolio',
+    description: t('meta.description'),
     url: `${siteUrl.value}/`,
     inLanguage: currentLocale.value,
   }),

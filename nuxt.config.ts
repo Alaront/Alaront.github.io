@@ -1,5 +1,18 @@
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://alaront.github.io'
 const isStaging = process.env.NUXT_PUBLIC_ENV === 'staging'
+const sitemapLastmod = new Date().toISOString()
+const projectImages = [
+  '/projects/pobeda.jpg',
+  '/projects/motherbear.jpg',
+  '/projects/tom-tailor.jpg',
+  '/projects/kiko-milano.jpg',
+  '/projects/tglabs.jpg',
+  '/projects/kart-apple.jpg',
+  '/projects/progressive-media.jpg',
+  '/projects/travelask.jpg',
+  '/projects/silkway.jpg',
+  '/projects/tg-mini-app.jpg',
+].map((loc) => ({ loc: `${siteUrl}${loc}` }))
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-05',
@@ -33,6 +46,7 @@ export default defineNuxtConfig({
     url: siteUrl,
     name: 'Alaront Portfolio',
     defaultLocale: 'en',
+    trailingSlash: true,
   },
   i18n: {
     defaultLocale: 'en',
@@ -54,19 +68,23 @@ export default defineNuxtConfig({
     urls: [
       {
         loc: '/',
+        lastmod: sitemapLastmod,
         alternatives: [
           { hreflang: 'en', href: `${siteUrl}/` },
           { hreflang: 'ru', href: `${siteUrl}/ru/` },
           { hreflang: 'x-default', href: `${siteUrl}/` },
         ],
+        images: projectImages,
       },
       {
         loc: '/ru/',
+        lastmod: sitemapLastmod,
         alternatives: [
           { hreflang: 'en', href: `${siteUrl}/` },
           { hreflang: 'ru', href: `${siteUrl}/ru/` },
           { hreflang: 'x-default', href: `${siteUrl}/` },
         ],
+        images: projectImages,
       },
     ],
     xsl: false,

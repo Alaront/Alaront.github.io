@@ -1,9 +1,9 @@
 {
   "meta": {
-    "title": "Александр (Alaront) — фронтенд-разработчик {'|'} Vue, React, TypeScript",
-    "description": "Портфолио Александра (Alaront), фронтенд-разработчика с опытом 5 лет и 10+ коммерческих проектов: Vue, React, TypeScript, Node.js, Laravel. Сайт-путешествие по старой серверной.",
-    "h1": "Александр — фронтенд-разработчик",
-    "jobTitle": "Фронтенд-разработчик",
+    "title": "Frontend-разработчик Александр (Alaront) — 5+ лет опыта",
+    "description": "Портфолио frontend-разработчика Александра (Alaront): 5+ лет опыта, 10+ коммерческих проектов на Vue, React, TypeScript, Node.js, Laravel и Telegram Mini Apps.",
+    "h1": "Александр (Alaront) — frontend-разработчик с опытом 5+ лет",
+    "jobTitle": "Frontend-разработчик",
     "personName": "Александр"
   },
   "nav": {
@@ -39,7 +39,8 @@
     "descriptionTodo": "Описание скоро появится",
     "screenshotsTodo": "Скриншоты скоро появятся",
     "usedIn": "Используется в",
-    "screenshot": "[скриншот {n}/3]"
+    "screenshot": "[скриншот {n}/3]",
+    "screenshotAlt": "{name} — скриншот проекта"
   },
   "contacts": {
     "write": "Написать письмо",
@@ -61,7 +62,7 @@
     "cdDenied": "cd: {arg}: доступ запрещён. В этом портфолио нет тайных комнат. Наверное.",
     "pwd": "/home/alexander/portfolio",
     "whoami": "alexander. фронтенд-разработчик, табы или пробелы: не определился.",
-    "catAbout": "Фронтенд-разработчик. 5 лет, 10+ коммерческих проектов. Любит создавать вещи.",
+    "catAbout": "Frontend-разработчик. 5+ лет, 10+ коммерческих проектов. Любит создавать вещи.",
     "catMissing": "cat: {arg}: нет такого файла. Попробуйте: cat about.txt",
     "uname": "Linux alaront 6.1.0-portfolio #1 SMP x86_64 GNU/Linux",
     "manAlexander": "ALEXANDER(1): делает интерфейсы, чинит баги, пьёт кофе.",

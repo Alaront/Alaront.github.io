@@ -182,7 +182,7 @@ check(
   'sitemap.xml is missing the English URL',
 )
 check(
-  sitemap.includes(`<loc>${siteUrl}/ru</loc>`),
+  sitemap.includes(`<loc>${siteUrl}/ru/</loc>`),
   'sitemap.xml is missing the Russian URL',
 )
 check(

@@ -1,9 +1,9 @@
 {
   "meta": {
-    "title": "Alexander (Alaront) — Front-end developer {'|'} Vue, React, TypeScript",
-    "description": "Portfolio of Alexander (Alaront), front-end developer with 5 years of experience and 10+ commercial projects: Vue, React, TypeScript, Node.js, Laravel. Explore it as an old server room.",
-    "h1": "Alexander — front-end developer",
-    "jobTitle": "Front-end developer",
+    "title": "Frontend Developer Alexander (Alaront) — 5+ Years Experience",
+    "description": "Portfolio of frontend developer Alexander (Alaront): 5+ years, 10+ commercial projects in Vue, React, TypeScript, Node.js, Laravel and Telegram Mini Apps.",
+    "h1": "Alexander (Alaront) — frontend developer with 5+ years of experience",
+    "jobTitle": "Frontend developer",
     "personName": "Alexander"
   },
   "nav": {
@@ -39,7 +39,8 @@
     "descriptionTodo": "Description coming soon",
     "screenshotsTodo": "Screenshots coming soon",
     "usedIn": "Used in",
-    "screenshot": "[screenshot {n}/3]"
+    "screenshot": "[screenshot {n}/3]",
+    "screenshotAlt": "{name} — project screenshot"
   },
   "contacts": {
     "write": "Write an email",
@@ -61,7 +62,7 @@
     "cdDenied": "cd: {arg}: access denied. This portfolio has no hidden rooms. Probably.",
     "pwd": "/home/alexander/portfolio",
     "whoami": "alexander. front-end developer, tabs vs spaces: undecided.",
-    "catAbout": "Front-end developer. 5 years, 10+ commercial projects. Loves building things.",
+    "catAbout": "Frontend developer. 5+ years, 10+ commercial projects. Loves building things.",
     "catMissing": "cat: {arg}: No such file. Try: cat about.txt",
     "uname": "Linux alaront 6.1.0-portfolio #1 SMP x86_64 GNU/Linux",
     "manAlexander": "ALEXANDER(1): builds interfaces, fixes bugs, drinks coffee.",

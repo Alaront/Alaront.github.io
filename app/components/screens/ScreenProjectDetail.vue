@@ -37,7 +37,7 @@ const resolveHref = (href: string) =>
       v-if="selected.images[0]"
       class="project-shot"
       :src="resolveHref(selected.images[0])"
-      :alt="selected.name"
+      :alt="t('projects.screenshotAlt', { name: selected.name })"
       loading="lazy"
     >
     <div v-else class="screenshot-frame" aria-hidden="true">
