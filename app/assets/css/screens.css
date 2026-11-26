@@ -432,25 +432,49 @@ html.scene-on .scene-nav {
 }
 
 .scene-nav button {
-  display: grid;
-  place-items: center;
-  width: 44px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+  width: auto;
+  min-width: 44px;
   height: 44px;
+  padding: 0 17px 0 16px;
   background: none;
   border: 0;
   cursor: pointer;
 }
 
-.scene-nav button span {
+.scene-nav-label {
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.scene-nav-dot {
+  flex: 0 0 auto;
   width: 10px;
   height: 10px;
   border: 1px solid var(--ph);
   border-radius: 50%;
 }
 
-.scene-nav button.active span {
+.scene-nav button:hover .scene-nav-label,
+.scene-nav button:focus-visible .scene-nav-label,
+.scene-nav button.active .scene-nav-label {
+  color: var(--amber);
+}
+
+.scene-nav button.active .scene-nav-dot {
   background: var(--amber);
   border-color: var(--amber);
+}
+
+@media (max-width: 640px) {
+  .scene-nav-label {
+    font-size: 11px;
+  }
 }
 
 .scroll-hint {

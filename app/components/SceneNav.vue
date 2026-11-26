@@ -38,7 +38,8 @@ const go = (stop: number) => {
       :aria-current="active === item.stop ? 'true' : undefined"
       @click="go(item.stop)"
     >
-      <span aria-hidden="true" />
+      <span class="scene-nav-label" aria-hidden="true">{{ item.label }}</span>
+      <span class="scene-nav-dot" aria-hidden="true" />
     </button>
   </nav>
 </template>
