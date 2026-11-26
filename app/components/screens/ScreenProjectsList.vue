@@ -26,6 +26,7 @@ const commitSummary = computed(() =>
 )
 
 let rotationTimer: ReturnType<typeof setInterval> | undefined
+let manualSelection = false
 
 const stopRotation = () => {
   if (!rotationTimer) return
@@ -34,30 +35,48 @@ const stopRotation = () => {
 }
 
 const startRotation = () => {
-  stopRotation()
+  if (manualSelection || rotationTimer) return
   rotationTimer = setInterval(() => {
     if (typeof document !== 'undefined' && document.hidden) return
     select((selectedIndex.value + 1) % projects.length)
   }, ROTATION_MS)
 }
 
+const onActiveStop = (event: Event) => {
+  const stop = (event as CustomEvent<number>).detail
+  if (stop === 3) {
+    startRotation()
+  } else {
+    stopRotation()
+  }
+}
+
 const chooseProject = (index: number) => {
+  manualSelection = true
+  stopRotation()
   select(index)
-  startRotation()
 }
 
 const chooseNext = () => {
+  manualSelection = true
+  stopRotation()
   next()
-  startRotation()
 }
 
 const choosePrevious = () => {
+  manualSelection = true
+  stopRotation()
   previous()
-  startRotation()
 }
 
-onMounted(startRotation)
-onBeforeUnmount(stopRotation)
+onMounted(() => {
+  window.addEventListener('scene-active-stop', onActiveStop)
+})
+
+onBeforeUnmount(() => {
+  stopRotation()
+  window.removeEventListener('scene-active-stop', onActiveStop)
+})
 </script>
 
 <template>
