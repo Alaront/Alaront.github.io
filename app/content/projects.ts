@@ -16,6 +16,20 @@ export const projects: Project[] = [
     images: ['/projects/pobeda.jpg'],
   },
   {
+    hash: '4d2e8a1',
+    name: 'Motherbear',
+    branch: 'work',
+    role: { en: 'Front-end', ru: 'Фронтенд' },
+    stack: ['Vue', 'JavaScript', 'PHP'],
+    demo: 'https://motherbear.ru/',
+    code: null,
+    description: {
+      en: "Official Motherbear children clothing store: seasonal collections, clothing for babies, girls and boys, shoes, accessories, toys, strollers and brands. Vue/JavaScript front end with a PHP backend.",
+      ru: 'Официальный интернет-магазин Motherbear: сезонные коллекции, одежда для малышей, девочек и мальчиков, обувь, аксессуары, игрушки, коляски и бренды. Фронтенд на Vue/JavaScript, бэкенд на PHP.',
+    },
+    images: ['/projects/motherbear.jpg'],
+  },
+  {
     hash: '7c4a1e8',
     name: 'Tom Tailor',
     branch: 'work',

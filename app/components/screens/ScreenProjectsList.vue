@@ -12,7 +12,7 @@ const baseURL = config.app.baseURL.replace(/\/$/, '')
 const resolveHref = (href: string) =>
   href.startsWith('/') ? `${baseURL}${href}` : href
 
-const ROW_PITCH = 38
+const ROW_PITCH = 35
 const ROTATION_MS = 5000
 const graphHeight = computed(() => projects.length * ROW_PITCH - 4)
 const graphCenters = computed(() =>
