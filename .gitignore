@@ -25,6 +25,10 @@ dist-ssr
 # Unit tests and fixtures are local-only
 /tests/
 
+# Local working documents
+/AGENTS.md
+/баги.md
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
