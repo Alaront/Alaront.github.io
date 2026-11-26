@@ -33,9 +33,7 @@ jobs:
           NUXT_PUBLIC_ENV: staging
       - name: Staging robots
         run: |
-          printf 'User-agent: *
-Disallow: /
-' > .output/public/robots.txt
+          printf 'User-agent: *\nDisallow: /\n' > .output/public/robots.txt
           rm -f .output/public/sitemap.xml
       - uses: peaceiris/actions-gh-pages@v4
         with:
