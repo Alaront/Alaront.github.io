@@ -11,6 +11,18 @@ const localized = (value: { en: string; ru: string }) =>
 const baseURL = config.app.baseURL.replace(/\/$/, '')
 const resolveHref = (href: string) =>
   href.startsWith('/') ? `${baseURL}${href}` : href
+
+const ROW_PITCH = 38
+const graphHeight = computed(() => projects.length * ROW_PITCH - 4)
+const graphCenters = computed(() =>
+  projects.map((_, index) => index * ROW_PITCH + 17),
+)
+const commitSummary = computed(() =>
+  t('projects.commits', {
+    count: projects.length,
+    branches: [...new Set(projects.map((project) => project.branch))].join(', '),
+  }),
+)
 </script>
 
 <template>
@@ -26,7 +38,7 @@ const resolveHref = (href: string) =>
       <span class="term-prompt">alexander@portfolio:~/projects$</span>
       git log --graph
     </div>
-    <p class="dim commits">{{ t('projects.commits') }}</p>
+    <p class="dim commits">{{ commitSummary }}</p>
 
     <div
       class="project-log"
@@ -37,26 +49,23 @@ const resolveHref = (href: string) =>
       <svg
         class="git-graph"
         width="64"
-        height="312"
-        viewBox="0 0 64 312"
+        :height="graphHeight"
+        :viewBox="`0 0 64 ${graphHeight}`"
         aria-hidden="true"
       >
-        <path d="M16 23V283" stroke="var(--ph)" fill="none" />
         <path
-          d="M40 75V231M16 49L40 75M40 231L16 257"
-          stroke="var(--dim)"
+          :d="`M16 ${graphCenters[0]}V${graphCenters[graphCenters.length - 1]}`"
+          stroke="var(--ph)"
           fill="none"
         />
-        <g fill="var(--ph)">
-          <circle cx="16" cy="23" r="5" />
-          <circle cx="16" cy="127" r="5" />
-          <circle cx="16" cy="179" r="5" />
-          <circle cx="16" cy="283" r="5" />
-        </g>
-        <g fill="var(--dim)">
-          <circle cx="40" cy="75" r="5" />
-          <circle cx="40" cy="231" r="5" />
-        </g>
+        <circle
+          v-for="(center, index) in graphCenters"
+          :key="index"
+          cx="16"
+          :cy="center"
+          r="5"
+          :fill="projects[index]!.branch === 'work' ? 'var(--ph)' : 'var(--dim)'"
+        />
       </svg>
 
       <button

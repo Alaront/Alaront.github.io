@@ -31,7 +31,7 @@
     "replay": "Повторить"
   },
   "projects": {
-    "commits": "6 коммитов · work, personal",
+    "commits": "{count} коммитов · {branches}",
     "branch": "ветка",
     "role": "Роль",
     "demo": "Демо ↗",

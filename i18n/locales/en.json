@@ -31,7 +31,7 @@
     "replay": "Replay"
   },
   "projects": {
-    "commits": "6 commits · work, personal",
+    "commits": "{count} commits · {branches}",
     "branch": "branch",
     "role": "Role",
     "demo": "Live demo ↗",
