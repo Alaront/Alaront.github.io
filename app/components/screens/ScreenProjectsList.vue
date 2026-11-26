@@ -13,6 +13,7 @@ const resolveHref = (href: string) =>
   href.startsWith('/') ? `${baseURL}${href}` : href
 
 const ROW_PITCH = 38
+const ROTATION_MS = 5000
 const graphHeight = computed(() => projects.length * ROW_PITCH - 4)
 const graphCenters = computed(() =>
   projects.map((_, index) => index * ROW_PITCH + 17),
@@ -23,6 +24,40 @@ const commitSummary = computed(() =>
     branches: [...new Set(projects.map((project) => project.branch))].join(', '),
   }),
 )
+
+let rotationTimer: ReturnType<typeof setInterval> | undefined
+
+const stopRotation = () => {
+  if (!rotationTimer) return
+  clearInterval(rotationTimer)
+  rotationTimer = undefined
+}
+
+const startRotation = () => {
+  stopRotation()
+  rotationTimer = setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return
+    select((selectedIndex.value + 1) % projects.length)
+  }, ROTATION_MS)
+}
+
+const chooseProject = (index: number) => {
+  select(index)
+  startRotation()
+}
+
+const chooseNext = () => {
+  next()
+  startRotation()
+}
+
+const choosePrevious = () => {
+  previous()
+  startRotation()
+}
+
+onMounted(startRotation)
+onBeforeUnmount(stopRotation)
 </script>
 
 <template>
@@ -43,8 +78,8 @@ const commitSummary = computed(() =>
     <div
       class="project-log"
       tabindex="0"
-      @keydown.down.prevent="next"
-      @keydown.up.prevent="previous"
+      @keydown.down.prevent="chooseNext"
+      @keydown.up.prevent="choosePrevious"
     >
       <svg
         class="git-graph"
@@ -75,7 +110,7 @@ const commitSummary = computed(() =>
         class="project-row"
         :class="{ selected: index === selectedIndex }"
         :aria-current="index === selectedIndex ? 'true' : undefined"
-        @click="select(index)"
+        @click="chooseProject(index)"
       >
         <span class="hash">{{ project.hash }}</span>
         <span class="project-name">{{ project.name }}</span>
